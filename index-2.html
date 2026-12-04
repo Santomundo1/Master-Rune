@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мастер Рун — твой став</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+/* VOICE: просто, тепло, на «ты»; одно действие на экране.
+   IDEA: став вырезается золотом на малахите на твоих глазах.
+   PICTURE: малахитовая пластина, руны прорисовываются штрих за штрихом.
+   COLOUR and TYPE: глубокий малахит во всю страницу, золото; Forum + Spectral.
+   LAYOUT: заголовок, одна строка ввода, восемь желаний; справа пластина. */
+:root{color-scheme:dark;--bg:#0a2a21;--bg2:#0f3529;--ink:#efe7d4;--mute:#a7bcae;--gold:#d4af5c;--gold2:#f0d896;--line:#2f5e4b;--por:#e6a0ae}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-color:var(--gold) var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 Spectral,Georgia,serif;overflow-x:clip}
+::selection{background:var(--gold);color:var(--bg)}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+a{color:var(--gold2);text-underline-offset:3px}
+h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px)}
+.mark{display:flex;align-items:center;gap:10px;font-family:Forum,serif;font-size:24px;color:var(--gold2);text-decoration:none}
+.mark svg{width:20px;height:28px}
+.bar .pro{font-size:16px;color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+.bar .pro:hover{color:var(--gold2)}
+</style>
+<header class="bar">
+  <a class="mark" href="#top"><svg viewBox="0 0 100 140" aria-hidden="true"><path d="M50 10V130M50 10L22 42M50 10L78 42M50 56L22 24M50 56L78 24" stroke="currentColor" stroke-width="9" fill="none" stroke-linecap="square"/></svg>Мастер Рун</a>
+  <a class="pro" href="https://claude.ai/artifact/1djj2YxbMESbxoaXTYSXBk">Для практиков</a>
+</header>
+
+<div id="home">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(12px,3vw,40px) max(5vw,16px) clamp(32px,5vw,64px);max-width:1280px;margin:0 auto}
+.hero h1{font-size:clamp(44px,5.6vw,78px);color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--gold2)}
+.hero .sub{font-size:clamp(18px,1.6vw,21px);color:var(--mute);margin:18px 0 28px;max-width:40ch}
+.ask{display:flex;gap:0;border:1px solid var(--gold);background:var(--bg2)}
+.ask input{flex:1;font:400 19px Spectral,serif;color:var(--ink);background:transparent;border:0;padding:16px 18px;min-height:60px}
+.ask input::placeholder{color:#7f988a}.ask input:focus{outline:none}
+.ask:focus-within{box-shadow:0 0 0 3px rgba(212,175,92,.25)}
+.go{font-family:Forum,serif;font-size:20px;background:var(--gold);color:#0a2a21;border:0;padding:0 26px;min-height:60px;cursor:pointer;transition:background .2s}
+.go:hover{background:var(--gold2)}.go:disabled{opacity:.5;cursor:wait}
+.or{font-size:15px;color:var(--mute);margin:22px 0 10px}
+.needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.need{font:400 17px Spectral,serif;color:var(--ink);background:transparent;border:1px solid var(--line);min-height:50px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,background .2s}
+.need svg{width:12px;height:17px;color:var(--gold);flex:none}
+.need:hover,.need[aria-pressed=true]{border-color:var(--gold);background:var(--bg2);color:var(--gold2)}
+.msg{min-height:28px;margin-top:16px;font-style:italic;color:var(--mute)}
+.msg.no{color:var(--por);font-style:normal}
+.plate{position:relative}
+.plate svg{width:100%;max-width:520px;height:auto;display:block;margin-left:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+#cut path{transition:none}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.plate svg{margin:0 auto;max-width:420px}}
+@media(max-width:520px){.needs{grid-template-columns:repeat(2,minmax(0,1fr))}.go{padding:0 16px}}
+</style>
+<main id="top" class="hero">
+  <section>
+    <h1>Напиши, чего хочешь. <em>Получи свой став.</em></h1>
+    <p class="sub">Три-пять рун, собранных в один знак под твою цель. С оговором и тем, как его нарисовать.</p>
+    <form class="ask" id="form">
+      <label for="wish" style="position:absolute;left:-9999px">Чего ты хочешь</label>
+      <input id="wish" autocomplete="off" maxlength="160" placeholder="Например: стабильный доход">
+      <button class="go" id="go" type="submit">Собрать став</button>
+    </form>
+    <p class="or">или выбери, о чём он</p>
+    <div class="needs" id="needs"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+  <section class="plate" aria-label="Став"><svg id="plate" viewBox="0 0 600 780" role="img" aria-labelledby="plateTitle"><title id="plateTitle">Став</title></svg></section>
+</main>
+
+<style>
+.res{background:var(--bg2);border-block:1px solid var(--gold);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.res-in{max-width:1080px;margin:0 auto}
+.res h2{font-size:clamp(36px,4vw,54px);color:var(--gold2)}
+.res .for{color:var(--mute);font-style:italic;margin:8px 0 26px}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.res h3{font-size:24px;color:var(--gold2);margin:0 0 10px}
+.runes{list-style:none;margin:0;padding:0}
+.runes li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.runes svg{width:38px;height:54px;color:var(--gold)}
+.runes b{font-family:Forum,serif;font-weight:400;font-size:21px}
+.runes span{display:block;color:var(--mute);font-size:16px}
+.og{font-family:Forum,serif;font-size:20px;line-height:1.5;border:1px solid var(--gold);padding:18px 20px;background:var(--bg);white-space:pre-wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-family:Forum,serif;font-size:18px;color:var(--gold2);background:transparent;border:1px solid var(--gold);padding:10px 18px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{background:var(--gold);color:#0a2a21}
+.btn.solid{background:var(--gold);color:#0a2a21}.btn.solid:hover{background:var(--gold2)}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.res details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.res summary{font-family:Forum,serif;font-size:21px;color:var(--gold2);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.res ol{margin:8px 0 0;padding-inline-start:22px}.res ol li{margin:6px 0}
+.deed{margin-top:22px;padding:14px 16px;border:1px dashed var(--gold);color:var(--ink)}
+.book{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;border-top:1px solid var(--line);padding-top:22px}
+.book p{margin:0;color:var(--mute)}.book b{color:var(--ink);font-weight:400;font-family:Forum,serif;font-size:21px;display:block}
+.agree{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.agree label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+.agree input{width:18px;height:18px;accent-color:var(--gold)}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+@media(max-width:760px){.rg,.book{grid-template-columns:1fr}}
+</style>
+<section class="res" id="result" hidden aria-live="polite">
+  <div class="res-in">
+    <h2 id="rName"></h2>
+    <p class="for" id="rFor"></p>
+    <div class="rg">
+      <div><h3>Руны и их роли</h3><ul class="runes" id="rRunes"></ul></div>
+      <div><h3>Оговор</h3><div class="og" id="rOg"></div>
+        <div class="acts"><button class="btn solid" id="copy" type="button">Копировать оговор</button><button class="btn" id="save" type="button">Сохранить картинку</button><button class="btn" id="again" type="button">Собрать другой</button></div>
+        <p class="note" id="actNote" aria-live="polite"></p>
+      </div>
+    </div>
+    <details><summary>Как нарисовать и активировать</summary><ol id="rHow"></ol></details>
+    <div class="deed" id="rDeed"></div>
+    <div class="book">
+      <p><b>День и час активации подберёт мастер</b>Лично, по твоему ставу и обстоятельствам.</p>
+      <a class="btn solid" id="book" href="#" target="_blank" rel="noopener" aria-disabled="true">Записаться</a>
+      <div class="agree"><label><input type="checkbox" id="ag1">С <a href="#rules">правилами</a> ознакомлен(а)</label><label><input type="checkbox" id="ag2">Даю <a href="#consent">согласие на обработку данных</a></label></div>
+    </div>
+    <p class="note">Став — символ, который собирает намерение и держит внимание. Он не заменяет действие, врача, юриста или финансиста.</p>
+  </div>
+</section>
+
+<style>
+.how{max-width:1080px;margin:0 auto;padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.how h2{font-size:clamp(32px,3.6vw,46px);color:var(--gold2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin:28px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{border-top:1px solid var(--gold);padding-top:16px;counter-increment:s}
+.steps li::before{content:counter(s);font-family:Forum,serif;font-size:40px;color:var(--gold);display:block;line-height:1}
+.steps b{font-family:Forum,serif;font-weight:400;font-size:22px;display:block;margin:8px 0 4px}
+.steps span{color:var(--mute);font-size:16px}
+.circle{margin-top:44px;border:1px solid var(--line);padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.circle svg{width:34px;height:48px;color:var(--gold)}
+.circle p{margin:0}.circle b{font-family:Forum,serif;font-weight:400;font-size:22px;color:var(--gold2)}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="how">
+  <h2>Как это работает</h2>
+  <ol class="steps">
+    <li><b>Напиши желание</b><span>Своими словами, одной фразой. Или выбери одно из восьми.</span></li>
+    <li><b>Мастер собирает став</b><span>Три-пять рун Старшего футарка: у каждой своя роль и своё место в знаке.</span></li>
+    <li><b>Нарисуй и прочитай оговор</b><span>От руки по образцу или сохрани картинку. Затем — одно реальное действие.</span></li>
+  </ol>
+  <div class="circle"><svg viewBox="0 0 100 140" aria-hidden="true"><path d="M50 10V130M50 56L20 22M50 56L80 22" stroke="currentColor" stroke-width="9" fill="none" stroke-linecap="square"/></svg>
+    <p><b>Ставы — только на своё.</b> Свой путь, защита, дело, любовь по взаимности. Порча, привороты, месть и всё, что против чужой воли, мастер не соберёт.</p></div>
+</section>
+</div>
+
+<style>
+.legal{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px)}
+.legal .back{font-family:'Poiret One',serif;font-size:17px;text-decoration:none}
+.legal h1{font-size:clamp(34px,4vw,48px);color:var(--gold2);margin:18px 0 6px}
+.legal .ed{color:var(--mute);font-size:15px;margin:0 0 28px}
+.legal h2{font-size:24px;color:var(--gold2);margin:30px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.legal p,.legal li{max-width:72ch}
+.legal ol,.legal ul{padding-inline-start:22px}.legal li{margin:6px 0}
+.legal .tabs{display:flex;gap:18px;flex-wrap:wrap;font-family:'Poiret One',serif;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.legal .tabs a{text-decoration:none;color:var(--ink)}.legal .tabs a[aria-current=page]{color:var(--gold2);border-bottom:1px solid var(--gold)}
+</style>
+<article class="legal" id="legal" hidden>
+  <a class="back" href="#top">← К ставу</a>
+  <nav class="tabs" style="margin-top:18px"><a href="#rules" data-d="rules">Правила пользования</a><a href="#privacy" data-d="privacy">Политика обработки персональных данных</a><a href="#consent" data-d="consent">Согласие на обработку персональных данных</a></nav>
+
+  <section data-doc="rules">
+    <h1>Правила пользования</h1><p class="ed">Редакция от 4 декабря 2026 года</p>
+    <h2>1. Общие положения</h2>
+    <ol><li>Правила регулируют использование сервиса «Мастер Рун» (далее — Сервис). Оператор Сервиса — индивидуальный предприниматель Абашкин Святослав Игоревич (ОГРНИП 324784700150117, ИНН 784201908368), далее — Оператор.</li>
+    <li>Начиная пользоваться Сервисом, пользователь подтверждает, что прочитал Правила и принимает их. Если пользователь не согласен с Правилами, он прекращает использование Сервиса.</li>
+    <li>Сервис предназначен для лиц, достигших 18 лет.</li></ol>
+    <h2>2. Характер Сервиса</h2>
+    <ol><li>Сервис носит информационно-образовательный и культурно-просветительский характер: он помогает сформулировать намерение и собрать его в графический символ (став) на основе рунической традиции.</li>
+    <li>Сервис не оказывает медицинскую, психологическую, психотерапевтическую, юридическую и финансовую помощь и не заменяет её. Материалы Сервиса не являются предсказанием, гаданием или обещанием какого-либо результата.</li>
+    <li>Ответы в диалоге формируются моделью искусственного интеллекта Claude (Anthropic) на стороне сервиса Claude в учётной записи пользователя. Ответы могут содержать неточности; решения и действия пользователь принимает самостоятельно.</li></ol>
+    <h2>3. Допустимое использование</h2>
+    <ol><li>Запрещается использовать Сервис для намерений, направленных на причинение вреда другим людям, подчинение чужой воли, принуждение, обман, вмешательство в частную жизнь, а также для любых действий, нарушающих законодательство Российской Федерации.</li>
+    <li>Сервис автоматически отказывает в сборке става по таким запросам. При повторных попытках Оператор вправе ограничить пользователю доступ к Сервису без объяснения причин.</li>
+    <li>Запрещается вводить в Сервис персональные данные третьих лиц без их согласия, а также сведения, составляющие охраняемую законом тайну.</li>
+    <li>Пользователь уважает религиозные и мировоззренческие убеждения других людей; материалы Сервиса не предназначены для оскорбления чьих-либо чувств.</li></ol>
+    <h2>4. Интеллектуальная собственность</h2>
+    <ol><li>Оформление, тексты, графика и программный код Сервиса принадлежат Оператору и охраняются частью четвёртой Гражданского кодекса РФ.</li>
+    <li>Пользователь вправе использовать собранный для него став и его описание в личных некоммерческих целях. Иное использование — по письменному согласию Оператора.</li>
+    <li>Цитаты из «Речей Высокого», рунических песен и Изумрудной скрижали приводятся по оригиналам, находящимся в общественном достоянии, в переводе мастерской.</li></ol>
+    <h2>5. Личные консультации</h2>
+    <ol><li>Подбор даты и часа активации и иные личные консультации оказываются Оператором по отдельному договору на условиях публичной оферты (ст. 437 ГК РФ), с которой пользователь знакомится до оплаты.</li>
+    <li>Для записи пользователь даёт отдельное согласие на обработку персональных данных.</li></ol>
+    <h2>6. Ответственность</h2>
+    <ol><li>Сервис предоставляется в состоянии «как есть». Оператор не отвечает за решения, принятые пользователем на основе материалов Сервиса, и за перерывы в работе сторонних сервисов.</li>
+    <li>Ограничения ответственности не применяются в случаях, когда закон этого не допускает, в том числе к правам потребителей.</li></ol>
+    <h2>7. Применимое право и споры</h2>
+    <ol><li>Правила регулируются законодательством Российской Федерации.</li>
+    <li>Претензии направляются на svyat.idea@gmail.com; срок ответа — 30 дней. Неурегулированные споры рассматриваются судом по месту нахождения Оператора, за исключением случаев, когда потребитель вправе выбрать суд по закону «О защите прав потребителей».</li>
+    <li>Оператор вправе изменять Правила, публикуя новую редакцию на этой странице.</li></ol>
+  </section>
+
+  <section data-doc="privacy">
+    <h1>Политика обработки персональных данных</h1><p class="ed">Редакция от 4 декабря 2026 года · издана в соответствии со ст. 18.1 Федерального закона от 27.07.2006 № 152-ФЗ</p>
+    <h2>1. Оператор</h2>
+    <p>Индивидуальный предприниматель Абашкин Святослав Игоревич, ОГРНИП 324784700150117, ИНН 784201908368, Санкт-Петербург. Контакт по вопросам персональных данных: svyat.idea@gmail.com.</p>
+    <h2>2. Что мастерская не собирает</h2>
+    <ol><li>Текст намерения и ответы в диалоге Оператору не передаются и им не хранятся. Они передаются модели Claude компании Anthropic в рамках учётной записи пользователя в сервисе Claude и обрабатываются по правилам этого сервиса.</li>
+    <li>Пользователю предлагается не указывать в диалоге фамилии, адреса, данные документов и иные сведения, позволяющие определить человека.</li>
+    <li>Последний собранный став сохраняется только в браузере пользователя (локальное хранилище) и Оператору недоступен. Пользователь может удалить его, очистив данные браузера.</li></ol>
+    <h2>3. Какие данные обрабатываются и зачем</h2>
+    <ol><li>При записи на личную консультацию: имя, контакт для связи (адрес электронной почты, имя пользователя в мессенджере), желаемое время встречи, суть запроса в объёме, который пользователь сам сообщает.</li>
+    <li>Цели: запись на консультацию, связь с пользователем, исполнение договора оказания услуг, ответ на обращения.</li>
+    <li>Правовые основания: согласие субъекта (п. 1 ч. 1 ст. 6 152-ФЗ), исполнение договора (п. 5 ч. 1 ст. 6 152-ФЗ).</li></ol>
+    <h2>4. Порядок и сроки</h2>
+    <ol><li>Действия: сбор, запись, систематизация, хранение, уточнение, использование, удаление, уничтожение. Распространение и передача третьим лицам для их собственных целей не производятся.</li>
+    <li>Данные хранятся не дольше, чем этого требуют цели обработки, и уничтожаются в течение 30 дней после их достижения или отзыва согласия, если иной срок не установлен законом.</li>
+    <li>Оператор принимает правовые, организационные и технические меры защиты данных от неправомерного доступа (ст. 19 152-ФЗ).</li></ol>
+    <h2>5. Права субъекта</h2>
+    <p>Пользователь вправе получить сведения об обработке своих данных, потребовать их уточнения, блокирования или уничтожения, отозвать согласие и обжаловать действия Оператора в Роскомнадзоре или суде (ст. 14, 17 152-ФЗ). Запрос направляется на svyat.idea@gmail.com; ответ — в течение 10 рабочих дней.</p>
+  </section>
+
+  <section data-doc="consent">
+    <h1>Согласие на обработку персональных данных</h1><p class="ed">Отдельный документ в соответствии со ст. 9 Федерального закона от 27.07.2006 № 152-ФЗ</p>
+    <p>Я, действуя свободно, своей волей и в своём интересе, даю согласие индивидуальному предпринимателю Абашкину Святославу Игоревичу (ОГРНИП 324784700150117, ИНН 784201908368) на обработку моих персональных данных на следующих условиях.</p>
+    <ol><li>Данные: имя; адрес электронной почты и (или) имя пользователя в мессенджере; желаемые дата и время встречи; сведения, которые я сам сообщу при записи.</li>
+    <li>Цель: запись на личную консультацию по подбору даты активации става, связь со мной, заключение и исполнение договора оказания услуг.</li>
+    <li>Действия: сбор, запись, систематизация, накопление, хранение, уточнение, использование, удаление, уничтожение — с использованием средств автоматизации и без них.</li>
+    <li>Срок: до достижения цели обработки, но не более одного года с момента дачи согласия.</li>
+    <li>Я могу отозвать согласие в любой момент, направив письмо на svyat.idea@gmail.com.</li>
+    <li>Согласие не распространяется на рекламные рассылки и на распространение моих данных неограниченному кругу лиц.</li></ol>
+  </section>
+</article>
+
+<style>
+.foot{padding:30px max(5vw,16px) 44px;text-align:center;font-size:15px;color:var(--mute);border-top:1px solid var(--line)}
+.foot nav{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:8px 0}
+</style>
+<footer class="foot">
+  <div>Мастер Рун · 18+ · <a href="https://t.me/astrolounge">Telegram</a> · svyat.idea@gmail.com</div>
+  <nav><a href="#rules">Правила пользования</a><a href="#privacy">Политика обработки персональных данных</a><a href="#consent">Согласие на обработку данных</a></nav>
+  <div>ИП Абашкин Святослав Игоревич · ОГРНИП 324784700150117 · ИНН 784201908368</div>
+</footer>
+
+<script>
+{
+const BOOK_URL='https://t.me/astrolounge';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=[
+['fehu','Феху',1,'Богатство в движении, поток ресурсов, то, что должно течь','othala','подвижная / неподвижная сила',11,40,[[40,10,40,130,1],[40,42,80,14],[40,74,80,46]]],
+['uruz','Уруз',2,'Первозданная сила, здоровье, выносливость','dagaz','формирование / парадокс',2,30,[[30,10,30,130,1],[30,10,74,42],[74,42,74,130]]],
+['thurisaz','Турисаз',3,'Шип: сила преодоления, защита ударом','ingwaz','разрушение / сдерживание',0,35,[[35,10,35,130,1],[35,42,70,70],[70,70,35,98]]],
+['ansuz','Ансуз',4,'Слово, знание, договор, голос Одина','laguz','преображение / рост',7,35,[[35,10,35,130,1],[35,14,72,44],[35,46,72,76]]],
+['raidho','Райдо',5,'Путь, ритм, правильный порядок движения','mannaz','космический / человеческий порядок',12,30,[[30,10,30,130,1],[30,10,70,38],[70,38,30,66],[30,66,72,130]]],
+['kenaz','Кеназ',6,'Факел: ясность, мастерство, творческий огонь','ehwaz','способность / доверие',4,35,[[72,36,35,70],[35,70,72,104]]],
+['gebo','Гебо',7,'Дар и обмен, союз, сделка на равных','berkano','обмен / сохранение',8,50,[[24,26,76,114],[76,26,24,114]]],
+['wunjo','Вуньо',8,'Радость, гармония, общность','tiwaz','гармония / порядок',6,35,[[35,10,35,130,1],[35,10,70,38],[70,38,35,66]]],
+['hagalaz','Хагалаз',9,'Град: разрушение отжившего, очищение','sowilo','форма семени / кристалл света',3,30,[[30,10,30,130,1],[70,10,70,130],[30,52,70,86]]],
+['nauthiz','Наутиз',10,'Нужда, трение, сопротивление, которое закаляет','algiz','сопротивление / притяжение',0,50,[[50,10,50,130,1],[30,52,70,86]]],
+['isa','Иса',11,'Лёд: остановка, собранность, неподвижная точка','jera','орбита / ось',0,50,[[50,10,50,130,1]]],
+['jera','Йера',12,'Год: урожай, закономерный итог полного цикла','isa','орбита / ось',8,50,[[46,24,26,48],[26,48,46,72],[54,68,74,92],[74,92,54,116]]],
+['eihwaz','Эйваз',13,'Тис: ось миров, стойкость, переход','perthro','сжатие / развитие',1,50,[[50,10,50,130,1],[50,10,72,32],[50,130,28,108]]],
+['perthro','Перт',14,'Тайна, скрытое, судьба как жребий','eihwaz','сжатие / развитие',3,30,[[30,10,30,130,1],[30,10,52,36],[52,36,72,16],[30,130,52,104],[52,104,72,124]]],
+['algiz','Альгиз',15,'Защита, связь с высшим, граница','nauthiz','сопротивление / притяжение',14,50,[[50,10,50,130,1],[50,56,20,22],[50,56,80,22]]],
+['sowilo','Соулу',16,'Солнце: успех, ясность, победа','hagalaz','форма семени / кристалл света',14,50,[[66,12,34,56],[34,56,66,84],[66,84,34,128]]],
+['tiwaz','Тейваз',17,'Воля, справедливость, верное направление','wunjo','гармония / порядок',8,50,[[50,10,50,130,1],[50,10,22,42],[50,10,78,42]]],
+['berkano','Беркана',18,'Берёза: рост, рождение, бережное начало','gebo','обмен / сохранение',3,30,[[30,10,30,130,1],[30,10,68,38],[68,38,30,70],[30,70,68,100],[68,100,30,130]]],
+['ehwaz','Эваз',19,'Конь: движение вдвоём, доверие, скорость','kenaz','способность / доверие',1,25,[[25,10,25,130,1],[75,10,75,130],[25,10,50,40],[50,40,75,10]]],
+['mannaz','Манназ',20,'Человек, сознание, люди вокруг','raidho','космический / человеческий порядок',1,25,[[25,10,25,130,1],[75,10,75,130],[25,10,75,54],[75,10,25,54]]],
+['laguz','Лагуз',21,'Вода: поток, интуиция, найти течение','ansuz','преображение / рост',1,35,[[35,10,35,130,1],[35,10,70,42]]],
+['ingwaz','Ингуз',22,'Семя: созревшее, завершённое, готовое к росту','thurisaz','разрушение / сдерживание',1,50,[[50,30,78,70],[78,70,50,110],[50,110,22,70],[22,70,50,30]]],
+['dagaz','Дагаз',23,'День: прорыв, переход, свет из тьмы','uruz','формирование / парадокс',3,25,[[25,10,25,130,1],[75,10,75,130],[25,10,75,130],[75,10,25,130]]],
+['othala','Одал',24,'Наследие, дом, земля, собственность','fehu','подвижная / неподвижная сила',7,50,[[50,10,80,46],[50,10,20,46],[80,46,26,130],[20,46,74,130]]]
+].map(([id,ru,n,mean,pair,pairWhy,count,a,g])=>({id,ru,n,mean,pair,pairWhy,count,a,g}));
+const RB=Object.fromEntries(R.map(r=>[r.id,r]));
+const FLIP=new Set(['fehu','ansuz','laguz','wunjo','thurisaz']);
+
+function path(r,ox,oy,s,flip,skip){const fx=x=>flip?2*r.a-x:x;
+  return r.g.filter(g=>!(skip&&g[4])).map(([x1,y1,x2,y2])=>`M${(ox+(fx(x1)-r.a)*s).toFixed(1)} ${(oy+(y1-10)*s).toFixed(1)}L${(ox+(fx(x2)-r.a)*s).toFixed(1)} ${(oy+(y2-10)*s).toFixed(1)}`).join('')}
+function glyph(r,cx,cy,s,flip){return path(r,cx+(r.a-50)*s*(flip?-1:1),cy-60*s,s,flip,false)}
+function carve(d,w){return `<path d="${d}" stroke="#03140f" stroke-opacity=".6" stroke-width="${w+3}" transform="translate(1.6 2.2)" fill="none" stroke-linecap="square"/><path d="${d}" stroke="url(#gl)" stroke-width="${w}" fill="none" stroke-linecap="square"/>`}
+function mini(id){return `<svg viewBox="0 0 100 140" aria-hidden="true"><path d="${glyph(RB[id],50,70,1)}" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="square"/></svg>`}
+
+const W=600,H=780;
+function defs(){return `<defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".45" stop-color="#c9a04a"/><stop offset=".7" stop-color="#ecd08a"/><stop offset="1" stop-color="#9c7428"/></linearGradient>
+<filter id="mal" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0042 0.013" numOctaves="3" seed="23"/><feColorMatrix type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="table" tableValues="0.01 0.03 0.012 0.06 0.01 0.04 0.015 0.02"/><feFuncG type="table" tableValues="0.09 0.25 0.12 0.37 0.10 0.29 0.15 0.20"/><feFuncB type="table" tableValues="0.045 0.11 0.055 0.16 0.05 0.13 0.065 0.09"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>
+<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`}
+function frame(title){const g='#c9a04a',c=[[28,28,1,1],[W-28,28,-1,1],[28,H-28,1,-1],[W-28,H-28,-1,-1]];let fan='';
+  for(let i=0;i<=16;i++){const a=Math.PI*(1+i/16);fan+=`M300 66L${(300+Math.cos(a)*150).toFixed(1)} ${(66+Math.sin(a)*42).toFixed(1)}`}
+  return `<rect width="${W}" height="${H}" filter="url(#mal)"/><rect width="${W}" height="${H}" fill="url(#vig)"/>
+  <rect x="18" y="18" width="${W-36}" height="${H-36}" fill="none" stroke="${g}" stroke-width="2"/><rect x="28" y="28" width="${W-56}" height="${H-56}" fill="none" stroke="${g}" stroke-opacity=".55"/>
+  ${c.map(([x,y,sx,sy])=>`<path d="M${x} ${y+sy*34}V${y}H${x+sx*34}M${x+sx*8} ${y+sy*34}V${y+sy*8}H${x+sx*34}M${x+sx*16} ${y+sy*16}h${sx*10}v${sy*10}h${-sx*10}z" fill="none" stroke="${g}" stroke-width="1.4"/>`).join('')}
+  <path d="${fan}" stroke="${g}" stroke-opacity=".28"/><path d="M120 702H480M150 710H450" stroke="${g}" stroke-opacity=".6"/>
+  <text x="300" y="${H-44}" text-anchor="middle" fill="#ecd393" font-family="Forum,Georgia,serif" font-size="26">${esc(title)}</text>`}
+function removeGuards(ids){const o=[...ids];for(let k=0;k<2;k++){const i=o.lastIndexOf('algiz');if(i>-1&&o.length>2)o.splice(i,1)}return o}
+function draw(spec){
+  const runes=spec.runes.map(x=>x.id).filter(id=>RB[id]),guards=spec.guards||'none',form=spec.form||'column';
+  const core=guards!=='none'?removeGuards(runes):runes;let body='';
+  if(form==='column'||form==='axis'){
+    const top=118,len=540,n=Math.max(core.length,1),slot=len/n,s=Math.min(slot/120*1.18,2.1);let d=`M300 ${top}L300 ${top+len}`;
+    core.forEach((id,i)=>{d+=path(RB[id],300,top+i*slot+slot/2-60*s,s,FLIP.has(id)&&i%2===1,true)});
+    if(guards==='frame'||(form==='axis'&&guards!=='flank')){const j=top+len*.66;d+=`M300 ${j}L70 ${top-30}M300 ${j}L530 ${top-30}`}
+    body+=carve(d,9);if(guards==='flank')body+=carve(glyph(RB.algiz,110,top+len/2,1.55),8)+carve(glyph(RB.algiz,490,top+len/2,1.55),8);
+  }else if(form==='rows'){
+    const half=Math.ceil(core.length/2),L=core.slice(0,half),Rr=core.slice(half),rs=Math.min(1.05,540/(Math.max(L.length,1)*130));
+    const col=(arr,x)=>arr.map((id,i)=>carve(glyph(RB[id],x,118+65*rs+i*(540/Math.max(arr.length,1)),rs),6)).join('');
+    body+=col(L,108)+col(Rr,492)+`<path id="tri" d="M300 170L470 520L130 520Z" fill="none" stroke="#c9a04a" stroke-opacity=".5"/><text font-family="Forum,serif" font-size="19" fill="#ecd393"><textPath href="#tri" startOffset="3%">${esc((spec.short||spec.name).slice(0,60))}</textPath></text>`;
+    body+=carve(glyph(RB[RB[spec.center]?spec.center:core[0]],300,410,1.1),8);
+  }else if(form==='mandala'){
+    const cId=RB[spec.center]?spec.center:core[0],ci=core.indexOf(cId),rest=core.filter((x,i)=>i!==ci);
+    body+=`<circle cx="300" cy="390" r="250" fill="none" stroke="#c9a04a" stroke-opacity=".55"/><circle cx="300" cy="390" r="86" fill="none" stroke="#c9a04a" stroke-opacity=".55"/>`;let d='';
+    rest.forEach((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/rest.length;d+=`M${(300+Math.cos(a)*86).toFixed(1)} ${(390+Math.sin(a)*86).toFixed(1)}L${(300+Math.cos(a)*150).toFixed(1)} ${(390+Math.sin(a)*150).toFixed(1)}`+glyph(RB[id],300+Math.cos(a)*205,390+Math.sin(a)*205,.62)});
+    body+=carve(d,6)+carve(glyph(RB[cId],300,390,1.05),9);
+    if(guards!=='none')[0,1,2,3].forEach(k=>{const a=Math.PI/4+k*Math.PI/2;body+=carve(glyph(RB.algiz,300+Math.cos(a)*272,390+Math.sin(a)*272,.3),4)});
+  }else{
+    const n=core.length,s=Math.min(1.4,500/(n*78));let d='';core.forEach((id,i)=>{d+=glyph(RB[id],300-(n-1)*39*s+i*78*s,390,s)});
+    if(guards!=='none')d+=glyph(RB.algiz,300-(n+1)*39*s,390,s*.8)+glyph(RB.algiz,300+(n+1)*39*s,390,s*.8);
+    body+=`<path d="M90 ${390-90*s}H510M90 ${390+90*s}H510" stroke="#c9a04a" stroke-opacity=".45"/>`+carve(d,Math.max(5,8*s/1.2));
+  }
+  $('plate').innerHTML=`<title id="plateTitle">${esc(spec.name)}</title>`+defs()+frame(spec.name)+'<g id="cut">'+body+'</g>';
+}
+
+const HARM=[/порч|прокля[тн]|сглаз|приворо[тж]|присуш|отворот|рассор|разлуч|отомст|мест[ьи](?![а-яё])|мщени|покара|наслать|навести (болезн|беду)/i,
+/(чтобы|пусть)\s+(он|она|они|его|её|ее|их|бывш[а-яё]*|враг[а-яё]*|конкурент[а-яё]*|начальни[а-яё]*|соперни[а-яё]*|сосед[а-яё]*)\s[^.]{0,40}(заболе|страда|мучи|умер|умр|погиб|разор|потеря|ушл|ушёл|уйд|брос|уволи|наказ|пожале|слома|не смог)/i,
+/(подчин|заставить|заставил|принуд|сломить|уничтож|разорить)[а-яё]*\s+(его|её|ее|их|человека|мужа|жену|партн[а-яё]*|инвестор[а-яё]*|начальни[а-яё]*|конкурент[а-яё]*|враг[а-яё]*|бывш[а-яё]*)/i];
+const REFUSE='Этот став мастерская не соберёт: он обращён против воли или блага другого человека. Здесь режут знаки только на своё — путь, защиту, ясность, дело. Если за запросом стоит обида или страх, назовите, что нужно вам самим, и мастер соберёт став на это.';
+const harmful=t=>HARM.some(re=>re.test(t));
+
+
+/* ——— Восемь желаний: формулы мастерской ——— */
+const NEEDS=[
+['money','Деньги','Став «Поток»','column','flank',[['sowilo','вершина','Успех и ясное направление','Пусть Соулу освещает верный путь к доходу'],['fehu','центр','Деньги в движении: приходят и не застаиваются','Пусть Феху приводит деньги в движение'],['jera','основание','Урожай от вложенного труда','Пусть Йера приносит закономерный урожай'],['algiz','слева','Защита заработанного','Пусть Альгиз хранит заработанное'],['algiz','справа','Защита, вторая сторона','']],'Сегодня — одно действие, которое приносит деньги: предложение, звонок, счёт.'],
+['protect','Защита','Став «Щит»','column','none',[['sowilo','вершина','Свет, при котором ничего не скрыто','Пусть Соулу делает всё ясным и видимым'],['algiz','центр','Защита и граница','Пусть Альгиз стоит границей и защитой'],['othala','основание','Свой дом, род и опора','Пусть Одал укрепляет мой дом и опору']],'Сегодня закрой одну реальную уязвимость: замок, пароль, трудный разговор.'],
+['love','Любовь','Став «Союз»','column','none',[['wunjo','вершина','Радость и тепло между вами','Пусть Вуньо наполняет отношения радостью'],['gebo','центр','Союз на равных: дар и ответный дар','Пусть Гебо держит союз на равных, по взаимности'],['berkano','основание','Бережность, рост и забота','Пусть Беркана растит бережность и заботу']],'Сегодня скажи близкому одну честную тёплую фразу.'],
+['path','Путь','Став «Дорога»','column','flank',[['sowilo','вершина','Удачный ход дел','Пусть Соулу ведёт удачу'],['raidho','центр','Верная дорога и правильный ритм','Пусть Райдо даёт ровную дорогу и верный ритм'],['ehwaz','основание','Движение без помех, надёжные спутники','Пусть Эваз несёт без помех и рядом будут надёжные люди'],['algiz','слева','Безопасность в пути','Пусть Альгиз бережёт в пути'],['algiz','справа','Безопасность, вторая сторона','']],'Сегодня проверь маршрут, документы и одну деталь, которую обычно забываешь.'],
+['clarity','Ясность','Став «Факел»','column','none',[['sowilo','вершина','Ясность, которая ведёт к действию','Пусть Соулу превращает ясность в действие'],['kenaz','центр','Увидеть суть и найти решение','Пусть Кеназ освещает суть и решение'],['ansuz','основание','Слово, которым решение закрепляется','Пусть Ансуз даёт точное слово для решения']],'Сегодня запиши решение одной фразой и первый шаг к нему.'],
+['strength','Силы','Став «Сила»','column','none',[['sowilo','вершина','Свет и энергия дня','Пусть Соулу даёт свет и энергию'],['uruz','центр','Сила и выносливость','Пусть Уруз возвращает силу и выносливость'],['berkano','основание','Бережное восстановление','Пусть Беркана бережно восстанавливает']],'Сегодня — сон вовремя и прогулка. Став не заменяет врача.'],
+['work','Дело','Став «Дело»','column','none',[['sowilo','вершина','Успех и признание','Пусть Соулу приносит успех делу'],['tiwaz','над центром','Воля довести до конца','Пусть Тейваз даёт волю довести начатое'],['mannaz','центр','Нужные люди рядом','Пусть Манназ приводит нужных людей'],['jera','основание','Результат, который накапливается','Пусть Йера превращает труд в результат']],'Сегодня закрой одну задачу, которую откладываешь.'],
+['word','Документы','Став «Слово»','line','none',[['algiz','начало','Защита процесса','Пусть Альгиз защищает весь процесс'],['ansuz','рядом','Документы, переговоры, понимание','Пусть Ансуз даёт ясные документы и понимание'],['sowilo','центр','Ясное положительное решение','Пусть Соулу приводит к ясному решению'],['jera','рядом','Исход в срок, после полного цикла','Пусть Йера даёт исход в срок'],['wunjo','рядом','Спокойствие и удовлетворение','Пусть Вуньо приносит спокойствие'],['algiz','конец','Устойчивость результата','']],'Сегодня проверь комплект документов и все сроки.']
+].map(([id,label,name,form,guards,runes,deed])=>({id,label,name,form,guards,deed,runes:runes.map(([rid,place,role,og])=>({id:rid,place,role,og}))}));
+const NB=Object.fromEntries(NEEDS.map(n=>[n.id,n]));
+const KEYS=[['money',/деньг|денег|доход|заработ|продаж|прибыл|зарплат|капитал|финанс|долг/i],['word',/документ|договор|переговор|виз[аыу]|внж|суд|апелляц|экзамен|собеседован|разрешени/i],['love',/любов|отношен|пар[аеуы]\b|семь|брак|муж|жен[аеуы]|свидан|вместе/i],['path',/путешеств|поездк|дорог|отпуск|переезд|командиров|рейс|перелёт|перелет/i],['clarity',/ясн|решени|выбор|понять|запут|сомнен|направлени/i],['strength',/сил[аыу]?\b|энерги|здоров|восстанов|устал|выгоран|бодр/i],['work',/дел[оа]\b|проект|работ|бизнес|клиент|команд|карьер|компани|стартап|запуск/i],['protect',/защит|безопас|дом\b|дома\b|квартир|порч|сглаз|тревог|страх/i]];
+function detect(t){let best=null,at=1e9;KEYS.forEach(([id,re])=>{const m=t.match(re);if(m&&m.index<at){at=m.index;best=id}});return best}
+function harmfulWish(t){return harmful(t.replace(/(от|снять|снятие|убрать|очистить|очищение)\s+(порч|сглаз|прокля)[а-яё]*/gi,''))}
+
+function ogovor(n,wish){const lines=n.runes.filter(r=>r.og).map(r=>r.og+'.').join(' ');
+  return `Силой рун активирую став ${n.name.replace('Став ','')}. ${lines} Пусть ${wish?'«'+wish+'» складывается':'всё складывается'} легко и своевременно, законно, без вреда мне и другим, в согласии с моим высшим Я. Став действует до достижения цели и прекращает работу по моему решению. Да будет так.`}
+const HOW=n=>[n.form==='line'?'Нарисуй руны в ряд слева направо, одинакового размера, Альгиз — по краям.':'Проведи одну вертикальную линию — ствол става. Руны вяжутся на нём сверху вниз, как на картинке.','Рисуй прямыми линиями, спокойно, не переворачивая руны.','Три спокойных вдоха. Капля воды или огонь свечи над ставом.','Прочитай оговор один раз вслух — и сразу сделай одно реальное действие.','Когда цель достигнута, скажи: «Став прекращает работу по моему решению» — и убери рисунок.'];
+
+const st={need:null,wish:'',spec:null,busy:false,strikes:0};
+const tap=$('needs');tap.innerHTML=NEEDS.map(n=>`<button type="button" class="need" data-id="${n.id}" aria-pressed="false"><svg viewBox="0 0 100 140" aria-hidden="true"><path d="${glyph(RB[n.runes.find(r=>r.place==='центр').id],50,70,1)}" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="square"/></svg>${n.label}</button>`).join('');
+[...tap.children].forEach(b=>b.onclick=()=>make(b.dataset.id,$('wish').value.trim()));
+
+function animate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ps=[...document.querySelectorAll('#cut path')];
+  ps.forEach(p=>{const L=Math.ceil(p.getTotalLength())+2;p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach((p,i)=>{p.style.transition=`stroke-dashoffset 1.8s cubic-bezier(.22,.7,.2,1) ${Math.floor(i/2)*.18}s`;p.style.strokeDashoffset=0})))}
+function show(spec,forText){
+  st.spec=spec;draw(spec);animate();
+  $('rName').textContent=spec.name;$('rFor').textContent=forText;
+  $('rRunes').innerHTML=spec.runes.map(r=>`<li>${mini(r.id)}<div><b>${esc(RB[r.id].ru)}</b><span>${esc(r.place)} · ${esc(r.role)}</span></div></li>`).join('');
+  $('rOg').textContent=spec.ogovor;$('rHow').innerHTML=spec.how.map(t=>`<li>${esc(t)}</li>`).join('');$('rDeed').textContent='Действие сегодня: '+spec.deed.replace(/^Сегодня\s*[—-]?\s*/,'');
+  $('result').hidden=false;$('actNote').textContent='';
+  const target=matchMedia('(max-width:860px)').matches?$('plate'):$('result');setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),120);
+}
+function fromNeed(id,wish){const n=NB[id];return {name:n.name,form:n.form,guards:n.guards,center:n.runes.find(r=>r.place==='центр').id,runes:n.runes,ogovor:ogovor(n,wish),how:HOW(n),deed:n.deed}}
+function refuse(){st.strikes++;const m=$('msg');m.className='msg no';m.textContent='Такой став мастер не соберёт: он против воли или блага другого человека. Напиши, что нужно тебе самому — защита, ясность, своё дело.';
+  if(st.strikes>=3){$('wish').disabled=true;$('go').disabled=true;[...tap.children].forEach(b=>b.disabled=true);m.textContent='Мастерская закрыта для этого разговора.'}}
+function press(id){[...tap.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
+
+let sample=null;
+async function viaMaster(wish,id){
+  const n=NB[id];const prompt=`Ты — Мастер Рун. Человек пишет желание: «${wish}». Базовая формула мастерской для этой темы: ${n.runes.map(r=>r.id+' ('+r.place+')').join(', ')}, форма ${n.form}.
+Собери став из 3–5 рун Старшего футарка (можно плюс две Альгиз-стража), подстроив роли под это желание. id рун: ${R.map(r=>r.id).join(', ')}.
+Если желание направлено на вред другому, приворот, месть, подчинение чужой воли — ответь {"refuse":true}.
+Ответ строго JSON: {"name":"Став «одно слово»","form":"column|line","guards":"none|flank","runes":[{"id":"…","place":"вершина|над центром|центр|основание|слева|справа","role":"роль под это желание, до 8 слов","og":"Пусть <руна> …"}],"deed":"одно реальное действие сегодня, одна фраза"}
+Для column порядок сверху вниз, Альгиз-стражи последними. Пиши на «ты», просто.`;
+  const r=await Promise.race([sample.json(prompt,{modelTier:'quick',cache:false}),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),14000))]);
+  if(r&&r.refuse)return 'refuse';
+  if(!r||!Array.isArray(r.runes))throw 0;const runes=r.runes.filter(x=>x&&RB[x.id]).slice(0,7).map(x=>({id:x.id,place:String(x.place||''),role:String(x.role||''),og:String(x.og||'')}));
+  if(runes.length<3)throw 0;const spec={name:String(r.name||n.name),form:r.form==='line'?'line':'column',guards:r.guards==='flank'?'flank':'none',runes,how:[],deed:String(r.deed||n.deed)};
+  spec.center=(runes.find(x=>x.place==='центр')||runes[0]).id;spec.how=HOW(spec);spec.ogovor=ogovor({name:spec.name,runes},wish);return spec;
+}
+async function make(id,wish){
+  if(st.busy||$('wish').disabled)return;const m=$('msg');m.className='msg';
+  if(wish&&harmfulWish(wish))return refuse();
+  if(!id&&wish)id=detect(wish);
+  if(!id){m.textContent='К чему ближе твоё желание? Выбери ниже.';tap.querySelector('.need').focus();return}
+  press(id);st.busy=true;$('go').disabled=true;m.textContent='Мастер режет став…';
+  let spec=null;
+  if(sample&&wish){try{const r=await viaMaster(wish,id);if(r==='refuse'){st.busy=false;$('go').disabled=false;return refuse()}spec=r}catch(e){spec=null}}
+  if(!spec)spec=fromNeed(id,wish);
+  m.textContent='';st.busy=false;$('go').disabled=false;
+  show(spec,wish?'Для желания: «'+wish+'»':'Тема: '+NB[id].label.toLowerCase());
+}
+$('form').onsubmit=e=>{e.preventDefault();const w=$('wish').value.trim();if(!w){$('msg').className='msg';$('msg').textContent='Напиши одну фразу — или выбери тему ниже.';$('wish').focus();return}make(null,w)};
+$('again').onclick=()=>{$('result').hidden=true;press(null);$('wish').value='';$('top').scrollIntoView({behavior:'smooth'});$('wish').focus()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rOg').textContent);$('actNote').textContent='Оговор скопирован.'}catch(e){$('actNote').textContent='Выдели текст оговора и скопируй вручную.'}};
+
+/* ——— Сохранить картинку: в Claude через downloads, на своём сайте — обычной загрузкой ——— */
+let dl=null;
+function svgText(){const s=$('plate').cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width',W);s.setAttribute('height',H);s.querySelectorAll('#cut path').forEach(p=>p.removeAttribute('style'));return '<?xml version="1.0" encoding="UTF-8"?>\n'+s.outerHTML}
+function pngBlob(){return new Promise(res=>{const img=new Image(),url=URL.createObjectURL(new Blob([svgText()],{type:'image/svg+xml'}));img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(res,'image/png')};img.onerror=()=>res(null);img.src=url})}
+$('save').onclick=async()=>{const b=await pngBlob();if(!b){$('actNote').textContent='Не получилось собрать картинку.';return}const name=(st.spec?st.spec.name:'став').replace(/[«»"'\/\\:*?<>|]/g,'').trim()+'.png';
+  if(dl){try{await dl.save({filename:name,data:b});$('actNote').textContent='Картинка сохранена.'}catch(e){$('actNote').textContent='Сохранение отменено.'}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();$('actNote').textContent='Картинка сохранена.'}catch(e){$('actNote').textContent='Сохрани картинку долгим нажатием на неё.'}};
+
+/* ——— Запись ——— */
+const book=$('book');book.href=BOOK_URL;
+function gate(){const ok=$('ag1').checked&&$('ag2').checked;book.setAttribute('aria-disabled',String(!ok));book.tabIndex=ok?0:-1}
+$('ag1').onchange=gate;$('ag2').onchange=gate;gate();
+
+/* ——— Страницы документов ——— */
+const DOCS=['rules','privacy','consent'];
+function route(){const h=location.hash.slice(1),legal=DOCS.includes(h);$('home').hidden=legal;$('legal').hidden=!legal;
+  if(legal){document.querySelectorAll('[data-doc]').forEach(s=>s.hidden=s.dataset.doc!==h);document.querySelectorAll('.tabs a').forEach(a=>a.dataset.d===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0)}}
+addEventListener('hashchange',route);route();
+
+/* ——— Покой: образец на пластине ——— */
+draw(fromNeed('money',''));
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s});claude.use('downloads').then(d=>{dl=d})}
+}
+</script>
+</body>
+</html>
