@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мастер Рун — став на твою цель</title>
+<meta name="description" content="Назови цель — мастер свяжет став из рун Старшего футарка: руны и их роли, оговор, как нарисовать и активировать.">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Manrope:wght@300;400;500;600&family=Old+Standard+TT:ital@1&display=swap" rel="stylesheet">
+<style>
+@property --lx{syntax:'<length-percentage>';inherits:true;initial-value:70%}
+@property --ly{syntax:'<length-percentage>';inherits:true;initial-value:42%}
+:root{
+  --bg:#0c0b0a;--ink:#ece6dc;--mute:#9a9286;--line:rgba(236,230,220,.13);
+  --gold:#d8b46a;--gold2:#f2d999;--por:#e9bba6;
+  --ease:cubic-bezier(.16,1,.3,1);--pad:max(5vw,20px);
+  --disp:Forum,'Old Standard TT',Georgia,serif;--ui:Manrope,'Helvetica Neue',Arial,sans-serif;--verse:'Old Standard TT',Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scrollbar-color:#3a352e var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--ui);overflow-x:clip;caret-color:var(--gold2);-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:#0c0b0a}
+:focus-visible{outline:1px solid var(--gold2);outline-offset:5px}
+a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:5px;transition:color .4s,text-decoration-color .4s}
+a:hover{color:var(--gold2);text-decoration-color:var(--gold)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1;margin:0;text-wrap:balance}
+p{text-wrap:pretty}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.k{font:600 11.5px/1.4 var(--ui);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.k.g{color:var(--gold)}
+.verse{font-family:var(--verse);font-style:italic}
+
+/* тьма с вырезанными рунами; свет проявляет их */
+.layer{position:fixed;inset:0;pointer-events:none;z-index:0}
+#carved{opacity:.035}
+#lit{opacity:.6;-webkit-mask-image:radial-gradient(circle 280px at var(--lx) var(--ly),#000 0%,rgba(0,0,0,.45) 40%,transparent 100%);mask-image:radial-gradient(circle 280px at var(--lx) var(--ly),#000 0%,rgba(0,0,0,.45) 40%,transparent 100%)}
+#warm{background:radial-gradient(circle 560px at var(--lx) var(--ly),rgba(216,180,106,.09),transparent 72%)}
+html:not(.follow) #lit,html:not(.follow) #warm{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{0%{--lx:72%;--ly:30%}33%{--lx:28%;--ly:58%}66%{--lx:64%;--ly:76%}100%{--lx:40%;--ly:22%}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(130% 100% at 50% 40%,transparent 50%,rgba(0,0,0,.62))}
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:3;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.1s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.page{position:relative;z-index:1}
+
+/* появление */
+html.js [data-r]:not(.in){opacity:0;transform:translateY(28px);filter:blur(6px)}
+[data-r]{transition:opacity 1.3s var(--ease),transform 1.3s var(--ease),filter 1.3s var(--ease)}
+.line{display:block;overflow:hidden;padding-bottom:.08em}
+.line>span{display:block;transition:transform 1.6s var(--ease)}
+html.js:not(.ready) .line>span{transform:translateY(108%)}
+.line:nth-child(2)>span{transition-delay:.12s}
+
+/* став: ореол + золотая нить */
+.stav path{fill:none;stroke-linecap:square;stroke-linejoin:miter}
+.stav .halo{stroke:var(--gold);opacity:.32;animation:breathe 7s ease-in-out infinite}
+.stav .core{stroke:var(--gold2)}
+@keyframes breathe{50%{opacity:.5}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.js [data-r]:not(.in){opacity:1;transform:none;filter:none}html.js:not(.ready) .line>span{transform:none}}
+</style>
+</head>
+<body>
+<div class="layer" id="carved" aria-hidden="true"></div>
+<div class="layer" id="lit" aria-hidden="true"></div>
+<div class="layer" id="warm" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="page">
+<div id="home">
+<style>
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto 1fr auto;padding:26px var(--pad) 34px;column-gap:4vw}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.mark{font:400 15px/1 var(--disp);letter-spacing:.34em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:10px 0}
+.top nav{display:flex;gap:28px}
+.top nav a{text-decoration:none;padding:10px 0}
+.lead{grid-column:1;align-self:center;padding:6vh 0 4vh;position:relative;z-index:1}
+.lead h1{font-size:clamp(68px,10.4vw,172px);line-height:.9;letter-spacing:-.01em;margin-left:-.04em}
+.lead h1 .line:nth-child(2){color:var(--gold2)}
+.sub{max-width:34ch;margin:26px 0 0;color:var(--mute);font-size:17px}
+.ask{position:relative;display:flex;align-items:stretch;margin-top:clamp(32px,5vh,56px);max-width:620px;border-bottom:1px solid rgba(236,230,220,.32)}
+.ask::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold2);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease)}
+.ask:focus-within::after{transform:scaleX(1)}
+.ask input{flex:1;background:none;border:0;outline:0;font:400 clamp(23px,2.1vw,30px)/1.3 var(--disp);color:var(--ink);padding:14px 0;min-height:60px}
+.ask input::placeholder{color:rgba(236,230,220,.38)}
+.go{display:flex;align-items:center;gap:12px;background:none;border:0;cursor:pointer;color:var(--gold2);font:600 12px var(--ui);letter-spacing:.24em;text-transform:uppercase;padding:0 0 0 20px;min-height:60px}
+.go svg{width:34px;height:10px;transition:transform .7s var(--ease)}
+.go:hover svg{transform:translateX(8px)}
+.go:disabled{opacity:.55;cursor:progress}
+.themes{list-style:none;display:flex;flex-wrap:wrap;gap:0 22px;margin:20px 0 0;padding:0;max-width:620px}
+.themes button{font:500 11.5px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);background:none;border:0;padding:10px 0;min-height:40px;cursor:pointer;transition:color .4s}
+.themes button:hover{color:var(--ink)}
+.themes button[aria-pressed=true]{color:var(--gold2)}
+.themes .x{display:none}.themes.open .x{display:block}
+.themes .more{color:var(--gold)}
+.msg{min-height:26px;margin:14px 0 0;max-width:52ch;font-size:15.5px;color:var(--mute)}
+.msg.no{color:var(--por)}
+.scene{grid-column:2;grid-row:2;position:relative;display:grid;place-items:center}
+.scene svg{height:min(76svh,780px);width:auto;max-width:100%;overflow:visible}
+.scene .k{position:absolute;top:2vh;right:0;text-align:right}
+.epi{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.epi blockquote{margin:0;max-width:36ch}
+.epi p{margin:0 0 6px;font-size:18px;line-height:1.45}
+.spark{position:absolute;width:46px;height:64px;pointer-events:none;z-index:0;color:var(--gold2)}
+.spark path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:square}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:18px}
+  .scene{grid-column:1;grid-row:2;position:absolute;inset:60px 0 auto 0;height:70svh;opacity:.3;pointer-events:none;z-index:0}
+  .scene svg{height:66svh}
+  .scene .k{display:none}
+  .lead{grid-row:2;padding:12svh 0 4svh}
+  .lead h1{font-size:clamp(64px,19vw,104px)}
+  .sub{font-size:16px;margin-top:18px}
+  .ask{margin-top:28px}
+  .go span{display:none}.go{padding-left:14px}
+  .epi{grid-row:3;margin-top:8px}
+  .epi .k:last-child{display:none}
+}
+</style>
+<main class="hero" id="top">
+  <div class="top">
+    <a class="mark" href="#top">Мастер Рун</a>
+    <nav aria-label="Разделы"><a class="k" href="#voices">Голоса рун</a></nav>
+  </div>
+  <section class="lead" aria-labelledby="h1">
+    <h1 id="h1"><span class="line"><span>Назови</span></span><span class="line"><span>цель.</span></span></h1>
+    <p class="sub">Мастер свяжет став из рун Старшего футарка — с оговором и тем, как нарисовать его своей рукой.</p>
+    <form class="ask" id="form">
+      <label class="sr" for="wish">Твоя цель</label>
+      <input id="wish" autocomplete="off" maxlength="160" enterkeyhint="go" placeholder="Например: безопасная дорога">
+      <button class="go" id="go" type="submit"><span id="goT">Связать</span><svg viewBox="0 0 34 10" aria-hidden="true"><path d="M0 5H32M27 1L32 5L27 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </form>
+    <ul class="themes" id="needs" aria-label="Или выбери тему"></ul>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+  <figure class="scene" style="margin:0" aria-hidden="true">
+    <span class="k" id="sceneK">Образец — став «Дорога»</span>
+    <svg class="stav" id="heroStav" viewBox="0 0 600 780"></svg>
+  </figure>
+  <div class="epi">
+    <blockquote><p class="verse">Знаешь ли, как резать? Знаешь ли, как разгадать?</p><cite class="k" style="font-style:normal">Речи Высокого, 144</cite></blockquote>
+    <span class="k">Старший футарк · 24 руны</span>
+  </div>
+</main>
+
+<style>
+.res{position:relative;padding:clamp(90px,13vw,190px) var(--pad) clamp(60px,8vw,120px);border-top:1px solid var(--line)}
+.res h2{font-size:clamp(76px,12vw,200px);line-height:.88;margin:18px 0 0;color:var(--gold2)}
+.res .for{color:var(--mute);margin:26px 0 0;max-width:60ch}
+.rg{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6vw;margin-top:clamp(48px,7vw,100px)}
+.rs{position:sticky;top:5svh;height:88svh;display:grid;place-items:center}
+.rs svg{height:100%;width:auto;max-width:100%;overflow:visible}
+.block{margin-top:clamp(56px,7vw,96px)}.block:first-child{margin-top:0}
+.runes{list-style:none;margin:22px 0 0;padding:0}
+.runes li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 22px;padding:26px 0;border-top:1px solid var(--line)}
+.runes li:last-child{border-bottom:1px solid var(--line)}
+.runes svg{grid-row:span 4;width:34px;height:48px;margin-top:6px}
+.runes svg path{fill:none;stroke:var(--gold2);stroke-width:7;stroke-linecap:square}
+.runes b{font:400 34px/1.05 var(--disp)}
+.runes .role{color:var(--mute);font-size:15px}
+.runes .verse{font-size:19px;line-height:1.45;margin-top:10px}
+.runes .k{margin-top:4px}
+.og{font:400 clamp(24px,2.2vw,32px)/1.42 var(--disp);margin:22px 0 0;padding-left:28px;border-left:1px solid var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;font:600 11.5px var(--ui);letter-spacing:.22em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid rgba(236,230,220,.3);cursor:pointer;text-decoration:none;transition:border-color .4s,color .4s,background .4s}
+.btn:hover{border-color:var(--gold2);color:var(--gold2)}
+.btn.p{background:var(--gold2);border-color:var(--gold2);color:#0c0b0a}
+.btn.p:hover{background:#fff0c8;color:#0c0b0a}
+.btn[aria-disabled=true]{opacity:.35;pointer-events:none}
+.note{min-height:24px;margin:10px 0 0;font-size:14px;color:var(--mute)}
+.how{list-style:none;margin:22px 0 0;padding:0;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:48px 1fr;padding:14px 0;border-top:1px solid var(--line)}
+.how li::before{content:counter(h,upper-roman);font:400 20px var(--disp);color:var(--gold)}
+.deed{font:400 clamp(22px,1.9vw,28px)/1.4 var(--disp);margin:18px 0 0}
+.warn{margin:16px 0 0;color:var(--por)}
+.book{margin-top:clamp(70px,9vw,130px);padding-top:40px;border-top:1px solid var(--line)}
+.book h3{font-size:clamp(38px,4.4vw,64px);line-height:1}
+.book p{color:var(--mute);margin:14px 0 26px;max-width:46ch}
+.agree{display:flex;flex-direction:column;gap:2px;margin-bottom:22px;font-size:15px;color:var(--mute)}
+.agree label{display:flex;gap:14px;align-items:center;min-height:42px;cursor:pointer}
+.agree input{appearance:none;width:18px;height:18px;margin:0;border:1px solid rgba(236,230,220,.45);display:grid;place-content:center;cursor:pointer;flex:none}
+.agree input::after{content:"";width:8px;height:8px;background:var(--gold2);transform:scale(0);transition:transform .35s var(--ease)}
+.agree input:checked{border-color:var(--gold2)}.agree input:checked::after{transform:scale(1)}
+.fine{margin-top:40px;font-size:14px;color:var(--mute);max-width:64ch}
+@media (max-width:900px){.rg{grid-template-columns:1fr}.rs{position:relative;top:0;height:62svh}.res h2{font-size:clamp(64px,20vw,110px)}}
+</style>
+<section class="res" id="result" hidden aria-labelledby="rName">
+  <span class="k g">Твой став</span>
+  <h2 id="rName"></h2>
+  <p class="for" id="rFor"></p>
+  <div class="rg">
+    <div class="rs"><svg class="stav" id="resStav" viewBox="0 0 600 780" role="img" aria-label="Рисунок става"></svg></div>
+    <div>
+      <div class="block"><span class="k" id="rOrder">Руны сверху вниз</span><ul class="runes" id="rRunes"></ul></div>
+      <div class="block"><span class="k">Оговор</span><p class="og" id="rOg"></p>
+        <div class="acts"><button class="btn p" id="copy" type="button">Скопировать оговор</button><button class="btn" id="save" type="button">Сохранить став</button><button class="btn" id="again" type="button">Новый став</button></div>
+        <p class="note" id="actNote" aria-live="polite"></p></div>
+      <div class="block"><span class="k">Как нарисовать и активировать</span><ol class="how" id="rHow"></ol></div>
+      <div class="block"><span class="k g">Сегодня</span><p class="deed" id="rDeed"></p><p class="warn" id="rWarn" hidden></p></div>
+      <p class="fine">Став собирает намерение и держит внимание. Он не заменяет действие, врача, юриста или финансиста.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.vh{padding:clamp(100px,14vw,220px) var(--pad) 0;border-top:1px solid var(--line)}
+.vh h2{font-size:clamp(60px,9vw,150px);line-height:.9;max-width:9ch}
+.vh p{color:var(--mute);max-width:44ch;margin:24px 0 0}
+.voices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 var(--pad)}
+.vstick{position:sticky;top:0;height:100svh;display:grid;place-items:center;align-content:center;gap:28px}
+.vstick svg{height:52svh;width:auto;overflow:visible}
+.vstick .vn{font:400 clamp(40px,4vw,64px)/1 var(--disp);text-align:center;transition:opacity .5s}
+.vstick .k{text-align:center}
+.vlist{list-style:none;margin:0;padding:22vh 0 30vh}
+.vlist li{min-height:46svh;display:flex;flex-direction:column;justify-content:center;gap:10px;opacity:.22;transition:opacity .8s var(--ease)}
+.vlist li.on{opacity:1}
+.vlist .mini{display:none}
+.vlist b{font:400 clamp(36px,3.4vw,52px)/1 var(--disp)}
+.vlist .verse{font-size:clamp(20px,1.8vw,26px);line-height:1.4;max-width:26ch}
+@media (max-width:900px){
+  .voices{grid-template-columns:1fr}
+  .vstick{display:none}
+  .vlist{padding:40px 0 60px}
+  .vlist li{min-height:0;opacity:1;padding:26px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 18px}
+  .vlist li>*{grid-column:2}.vlist .mini{display:block;grid-column:1;grid-row:1/span 4;width:30px;height:42px;margin-top:4px}
+  .vlist .mini path{fill:none;stroke:var(--gold2);stroke-width:7;stroke-linecap:square}
+}
+.inter{padding:clamp(120px,18vw,280px) var(--pad);text-align:center}
+.inter p{font:400 clamp(40px,6.4vw,104px)/1.04 var(--disp);max-width:15ch;margin:0 auto}
+.inter p span{opacity:.14;transition:opacity .6s}
+.inter p span.on{opacity:1}
+.inter cite{display:block;margin-top:34px;font-style:normal}
+.code{max-width:30ch;margin:0 auto;padding:0 var(--pad) clamp(100px,14vw,200px);text-align:center;font:400 clamp(26px,2.6vw,38px)/1.35 var(--disp);color:var(--mute)}
+.code b{font-weight:400;color:var(--ink)}
+</style>
+<section class="vh" id="voices" aria-labelledby="vT">
+  <h2 id="vT" data-r>Двадцать четыре голоса</h2>
+  <p data-r>Каждая руна — строкой из древних рунических поэм: норвежской XIII века, исландской XV века и древнеанглийской.</p>
+</section>
+<section class="voices" aria-label="Руны Старшего футарка">
+  <div class="vstick" aria-hidden="true"><span class="k g" id="vAett">Род Фрейра</span><svg class="stav" id="vGlyph" viewBox="0 0 100 140"></svg><span class="k" id="vIdx"></span></div>
+  <ol class="vlist" id="vlist"></ol>
+</section>
+<section class="inter" aria-label="Из «Речей Высокого»">
+  <p id="inter">Знаю, висел я на древе, ветрами качаемом, девять ночей напролёт</p>
+  <cite class="k">Речи Высокого, 138</cite>
+</section>
+</div>
+
+
+<style>
+.foot{position:relative;padding:56px var(--pad) calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 40px;align-items:end}
+.foot .verse{font-size:22px;margin:0 0 6px}
+.foot nav{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.foot nav a{font-size:14px;text-decoration:none;color:var(--mute);min-height:36px;display:inline-flex;align-items:center}
+.foot nav a:hover{color:var(--ink)}
+.foot .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
+@media (max-width:700px){.foot{grid-template-columns:1fr}.foot nav{align-items:flex-start}}
+.legal{color:var(--ink);font-family:var(--ui)}
+.legal .back,.legal .tabs{font-family:var(--ui)!important;font-size:14px!important;letter-spacing:.06em}
+.legal h1{font-family:var(--disp)}
+.legal h2{font-family:var(--disp)}
+</style>
+<footer class="foot">
+  <div><p class="verse">Руны найдёшь ты и знаки разгаданные</p><span class="k">Речи Высокого, 142</span></div>
+  <div class="meta">Мастер Рун · 18+</div>
+</footer>
+</div>
+
+<script>
+document.documentElement.classList.add('js');
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const R=[
+['fehu','Феху',1,'Богатство в движении, поток ресурсов, то, что должно течь','othala','подвижная / неподвижная сила',11,40,[[40,10,40,130,1],[40,42,80,14],[40,74,80,46]]],
+['uruz','Уруз',2,'Первозданная сила, здоровье, выносливость','dagaz','формирование / парадокс',2,30,[[30,10,30,130,1],[30,10,74,42],[74,42,74,130]]],
+['thurisaz','Турисаз',3,'Шип: сила преодоления, защита ударом','ingwaz','разрушение / сдерживание',0,35,[[35,10,35,130,1],[35,42,70,70],[70,70,35,98]]],
+['ansuz','Ансуз',4,'Слово, знание, договор, голос Одина','laguz','преображение / рост',7,35,[[35,10,35,130,1],[35,14,72,44],[35,46,72,76]]],
+['raidho','Райдо',5,'Путь, ритм, правильный порядок движения','mannaz','космический / человеческий порядок',12,30,[[30,10,30,130,1],[30,10,70,38],[70,38,30,66],[30,66,72,130]]],
+['kenaz','Кеназ',6,'Факел: ясность, мастерство, творческий огонь','ehwaz','способность / доверие',4,35,[[72,36,35,70],[35,70,72,104]]],
+['gebo','Гебо',7,'Дар и обмен, союз, сделка на равных','berkano','обмен / сохранение',8,50,[[24,26,76,114],[76,26,24,114]]],
+['wunjo','Вуньо',8,'Радость, гармония, общность','tiwaz','гармония / порядок',6,35,[[35,10,35,130,1],[35,10,70,38],[70,38,35,66]]],
+['hagalaz','Хагалаз',9,'Град: разрушение отжившего, очищение','sowilo','форма семени / кристалл света',3,30,[[30,10,30,130,1],[70,10,70,130],[30,52,70,86]]],
+['nauthiz','Наутиз',10,'Нужда, трение, сопротивление, которое закаляет','algiz','сопротивление / притяжение',0,50,[[50,10,50,130,1],[30,52,70,86]]],
+['isa','Иса',11,'Лёд: остановка, собранность, неподвижная точка','jera','орбита / ось',0,50,[[50,10,50,130,1]]],
+['jera','Йера',12,'Год: урожай, закономерный итог полного цикла','isa','орбита / ось',8,50,[[46,24,26,48],[26,48,46,72],[54,68,74,92],[74,92,54,116]]],
+['eihwaz','Эйваз',13,'Тис: ось миров, стойкость, переход','perthro','сжатие / развитие',1,50,[[50,10,50,130,1],[50,10,72,32],[50,130,28,108]]],
+['perthro','Перт',14,'Тайна, скрытое, судьба как жребий','eihwaz','сжатие / развитие',3,30,[[30,10,30,130,1],[30,10,52,36],[52,36,72,16],[30,130,52,104],[52,104,72,124]]],
+['algiz','Альгиз',15,'Защита, связь с высшим, граница','nauthiz','сопротивление / притяжение',14,50,[[50,10,50,130,1],[50,56,20,22],[50,56,80,22]]],
+['sowilo','Соулу',16,'Солнце: успех, ясность, победа','hagalaz','форма семени / кристалл света',14,50,[[66,12,34,56],[34,56,66,84],[66,84,34,128]]],
+['tiwaz','Тейваз',17,'Воля, справедливость, верное направление','wunjo','гармония / порядок',8,50,[[50,10,50,130,1],[50,10,22,42],[50,10,78,42]]],
+['berkano','Беркана',18,'Берёза: рост, рождение, бережное начало','gebo','обмен / сохранение',3,30,[[30,10,30,130,1],[30,10,68,38],[68,38,30,70],[30,70,68,100],[68,100,30,130]]],
+['ehwaz','Эваз',19,'Конь: движение вдвоём, доверие, скорость','kenaz','способность / доверие',1,25,[[25,10,25,130,1],[75,10,75,130],[25,10,50,40],[50,40,75,10]]],
+['mannaz','Манназ',20,'Человек, сознание, люди вокруг','raidho','космический / человеческий порядок',1,25,[[25,10,25,130,1],[75,10,75,130],[25,10,75,54],[75,10,25,54]]],
+['laguz','Лагуз',21,'Вода: поток, интуиция, найти течение','ansuz','преображение / рост',1,35,[[35,10,35,130,1],[35,10,70,42]]],
+['ingwaz','Ингуз',22,'Семя: созревшее, завершённое, готовое к росту','thurisaz','разрушение / сдерживание',1,50,[[50,30,78,70],[78,70,50,110],[50,110,22,70],[22,70,50,30]]],
+['dagaz','Дагаз',23,'День: прорыв, переход, свет из тьмы','uruz','формирование / парадокс',3,25,[[25,10,25,130,1],[75,10,75,130],[25,10,75,130],[75,10,25,130]]],
+['othala','Одал',24,'Наследие, дом, земля, собственность','fehu','подвижная / неподвижная сила',7,50,[[50,10,80,46],[50,10,20,46],[80,46,26,130],[20,46,74,130]]]
+].map(([id,ru,n,mean,pair,pairWhy,count,a,g])=>({id,ru,n,mean,pair,pairWhy,count,a,g}));
+const RB=Object.fromEntries(R.map(r=>[r.id,r]));
+const FLIP=new Set(['fehu','ansuz','laguz','wunjo','thurisaz']);
+
+function path(r,ox,oy,s,flip,skip){const fx=x=>flip?2*r.a-x:x;
+  return r.g.filter(g=>!(skip&&g[4])).map(([x1,y1,x2,y2])=>`M${(ox+(fx(x1)-r.a)*s).toFixed(1)} ${(oy+(y1-10)*s).toFixed(1)}L${(ox+(fx(x2)-r.a)*s).toFixed(1)} ${(oy+(y2-10)*s).toFixed(1)}`).join('')}
+function glyph(r,cx,cy,s,flip){return path(r,cx+(r.a-50)*s*(flip?-1:1),cy-60*s,s,flip,false)}
+
+const HARM=[/порч|прокля[тн]|сглаз|приворо[тж]|присуш|отворот|рассор|разлуч|отомст|мест[ьи](?![а-яё])|мщени|покара|наслать|навести (болезн|беду)/i,
+/(чтобы|пусть)\s+(он|она|они|его|её|ее|их|бывш[а-яё]*|враг[а-яё]*|конкурент[а-яё]*|начальни[а-яё]*|соперни[а-яё]*|сосед[а-яё]*)\s[^.]{0,40}(заболе|страда|мучи|умер|умр|погиб|разор|потеря|ушл|ушёл|уйд|брос|уволи|наказ|пожале|слома|не смог)/i,
+/(подчин|заставить|заставил|принуд|сломить|уничтож|разорить)[а-яё]*\s+(его|её|ее|их|человека|мужа|жену|партн[а-яё]*|инвестор[а-яё]*|начальни[а-яё]*|конкурент[а-яё]*|враг[а-яё]*|бывш[а-яё]*)/i];
+const REFUSE='Этот став мастерская не соберёт: он обращён против воли или блага другого человека. Здесь режут знаки только на своё — путь, защиту, ясность, дело. Если за запросом стоит обида или страх, назовите, что нужно вам самим, и мастер соберёт став на это.';
+const harmful=t=>HARM.some(re=>re.test(t));
+
+
+/* ——— Голоса рун: строки рунических поэм (перевод мастерской) ——— */
+const NRP='Норвежская рунная поэма',IRP='Исландская рунная поэма',OERP='Древнеанглийская рунная поэма';
+const V={
+fehu:['Богатство сеет раздор меж родными; в лесу растёт волк.',NRP],uruz:['Тур отважен и высокорог.',OERP],thurisaz:['Шип безмерно остёр.',OERP],ansuz:['Ас — начало всякой речи.',OERP],
+raidho:['Путь — отрада сидящего в седле.',IRP],kenaz:['Факел ведом всему живому по огню.',OERP],gebo:['Дар — людям краса и хвала.',OERP],wunjo:['Радостью владеет тот, кто мало знает горя.',OERP],
+hagalaz:['Град — белейшее из зёрен.',OERP],nauthiz:['Нужда теснит грудь.',OERP],isa:['Лёд — кора рек.',IRP],jera:['Урожай — благо людям.',IRP],
+eihwaz:['Тис — зеленее всех деревьев зимой.',NRP],perthro:['Перт — всегда игра и смех.',OERP],algiz:['Лосиная осока живёт чаще всего на болоте.',OERP],sowilo:['Солнце — щит облаков.',IRP],
+tiwaz:['Тюр — однорукий ас.',IRP],berkano:['Берёза — всех ветвей зеленей листвой.',NRP],ehwaz:['Конь — отрада знатных среди воинов.',OERP],mannaz:['Человек — приращение праха.',NRP],
+laguz:['Вода — поток, что падает с горы.',NRP],ingwaz:['Инг был прежде у восточных данов.',OERP],dagaz:['День — посланец Господень, дорогой людям.',OERP],othala:['Отчий край безмерно дорог всякому.',OERP]};
+
+/* ——— Темы мастерской ——— */
+const THEMES=[{"id": "crisis", "crisis": true, "kw": "покончить с собой|суицид|самоубий|не хочу жить|хочу умереть|убить себя|свести сч[её]ты с жизнью|нет смысла жить|жить не хочется"}, {"id": "ex", "label": "Расставание", "name": "Став «Сердце»", "redirect": "Чужое решение став не меняет. Этот став — о твоём сердце: пережить, отпустить и открыться взаимной любви.", "runes": [["laguz", "вершина", "Чувства текут и не застаиваются", "Пусть Лагуз даёт чувствам течь и не застаиваться"], ["berkano", "центр", "Бережное исцеление сердца", "Пусть Беркана бережно исцеляет сердце"], ["wunjo", "основание", "Радость, которая возвращается", "Пусть Вуньо возвращает радость"]], "aim": "моё сердце исцеляется и открывается взаимной любви", "deed": "Сегодня сделай одну вещь только для себя и не пиши первым из тоски.", "kw": "верн[уё][а-яё]*\\s+(бывш|его|е[её]|мужа|жену|парня|девушк|любим)|чтобы (он|она) (вернул|позвонил|написал|полюбил|влюбил|приш[её]л|скучал|ревновал|понял)|бывш[а-яё]*|расстал|развод|разв[её]л|бросил[аи]? меня|разбит[а-яё]* сердц|отпустить (его|е[её]|прошл)|забыть (его|е[её])"}, {"id": "passion", "label": "Страсть", "name": "Став «Огонь»", "runes": [["kenaz", "вершина", "Огонь желания и тепло близости", "Пусть Кеназ разжигает огонь желания и тепло"], ["uruz", "центр", "Телесная сила и выносливость", "Пусть Уруз наполняет тело силой"], ["ingwaz", "основание", "Жизненная сила и полнота", "Пусть Ингуз хранит жизненную силу и полноту"]], "aim": "сила, страсть и близость живут во мне легко и естественно", "deed": "Сегодня — сон, движение и неспешный разговор с партнёром.", "note": "Став не заменяет врача: если трудность держится, сходи к урологу, андрологу или гинекологу.", "kw": "стоял|стояк|потенц|эрекц|либидо|секс|постел|страст|интим|член(?![а-яё])|пис[ья]к|пенис|мужск[а-яё]* сил|возбужд|оргазм|влечени|темперамент|в кровати"}, {"id": "fertility", "label": "Зачатие", "name": "Став «Семя»", "runes": [["ingwaz", "вершина", "Семя, готовое к росту", "Пусть Ингуз хранит семя жизни"], ["berkano", "центр", "Рождение и материнская сила", "Пусть Беркана открывает путь рождению"], ["jera", "основание", "Всему свой срок", "Пусть Йера приводит всё в свой срок"]], "aim": "в нашей семье в свой срок рождается здоровый ребёнок", "deed": "Сегодня — бережный день для двоих и запись к врачу, если давно не были.", "note": "Став не заменяет врача: планирование и беременность веди вместе со специалистом.", "kw": "беремен|зачат|забеременеть|родить|роды|ребён|ребен|малыш|эко(?![а-яё])|материнств|отцовств|хотим дет|наследник"}, {"id": "owed", "label": "Вернуть долг", "name": "Став «Возврат»", "runes": [["ansuz", "вершина", "Ясный разговор и договорённость", "Пусть Ансуз даёт ясный разговор и договорённость"], ["tiwaz", "центр", "Справедливость", "Пусть Тейваз восстанавливает справедливость"], ["fehu", "основание", "Деньги возвращаются", "Пусть Феху возвращает своё"]], "aim": "мои деньги возвращаются добровольно, честно и в срок", "deed": "Сегодня отправь вежливое письменное напоминание с суммой и датой.", "kw": "верн[уёи][а-яё]*\\s+(мне\\s+)?(долг|деньг)|вернули долг|отдал[аи]? долг|должн[а-яё]* мне|не отда[её]т|не возвраща|задолжал[аи]? мне|должник"}, {"id": "debt", "label": "Долги", "name": "Став «Ровный счёт»", "runes": [["sowilo", "вершина", "Ясный выход", "Пусть Соулу освещает выход"], ["tiwaz", "центр", "Дисциплина и воля", "Пусть Тейваз даёт волю и порядок в деньгах"], ["jera", "основание", "Шаг за шагом к нулю", "Пусть Йера ведёт шаг за шагом к свободе от долгов"]], "aim": "я спокойно и последовательно закрываю долги", "deed": "Сегодня выпиши все долги в один список и назначь первый платёж.", "kw": "долг|кредит|ипотек|займ|задолж|выплат|банкрот|коллектор|просрочк|рассрочк"}, {"id": "newlove", "label": "Найти любовь", "name": "Став «Встреча»", "runes": [["kenaz", "вершина", "Тепло и притяжение", "Пусть Кеназ зажигает тепло и притяжение"], ["gebo", "центр", "Встреча на равных, по взаимности", "Пусть Гебо приводит встречу по взаимности"], ["raidho", "основание", "Пути пересекаются вовремя", "Пусть Райдо сводит пути в нужное время"]], "aim": "в мою жизнь приходит взаимная любовь", "deed": "Сегодня скажи «да» одному приглашению или выйди туда, где бывают новые люди.", "kw": "найти (любов|пару|мужа|жену|парня|девушк|партн[её]р|половинк|сво[её]го человек)|познаком|одинок|одиночеств|встретить (любов|сво)|знакомств|замуж|жениться|женитьс|холост"}, {"id": "exam", "label": "Учёба", "name": "Став «Знание»", "runes": [["kenaz", "вершина", "Ясный ум и понимание", "Пусть Кеназ даёт ясный ум"], ["ansuz", "центр", "Знание и точное слово", "Пусть Ансуз приносит знание и точное слово"], ["tiwaz", "основание", "Воля и победа на испытании", "Пусть Тейваз ведёт к победе на испытании"]], "aim": "я учусь легко и сдаю испытание уверенно", "deed": "Сегодня — один час без телефона на самую трудную тему.", "kw": "экзамен|сесси[яюи]|уч[её]б|(?\u003c![а-яё])учит(ь|ся)|выучит|изучит|ег[эе](?![а-яё])|огэ|диплом|поступ|универ|институт|школ|курсы|выучить|зач[её]т|сдать (экзамен|тест|сесси|зач|ег)|олимпиад|язык|водительск|на права|получить права|автошкол"}, {"id": "court", "label": "Суд", "name": "Став «Весы»", "guards": "flank", "runes": [["sowilo", "вершина", "Ясное решение", "Пусть Соулу приводит к ясному решению"], ["tiwaz", "центр", "Справедливость и сила права", "Пусть Тейваз держит справедливость"], ["ansuz", "основание", "Точное слово и доказательства", "Пусть Ансуз даёт точное слово"], ["algiz", "слева", "Защита", "Пусть Альгиз охраняет"], ["algiz", "справа", "Защита, вторая сторона", ""]], "aim": "дело решается справедливо, по закону и в срок", "deed": "Сегодня собери все документы и вопросы к юристу в одну папку.", "note": "Став не заменяет юриста.", "kw": "суд(?![а-яё])|суда|суде|судеб|иск(?![а-яё])|иска|адвокат|юрист|приговор|арбитраж|претензи|следстви|штраф|тяжб|алимент|полиц"}, {"id": "protect", "label": "Защита", "name": "Став «Щит»", "chip": true, "runes": [["sowilo", "вершина", "Свет, при котором ничего не скрыто", "Пусть Соулу делает всё ясным и видимым"], ["algiz", "центр", "Защита и граница", "Пусть Альгиз стоит границей и защитой"], ["othala", "основание", "Свой дом, род и опора", "Пусть Одал укрепляет мой дом и опору"]], "aim": "я и мои близкие под защитой", "deed": "Сегодня закрой одну реальную уязвимость: замок, пароль, трудный разговор.", "kw": "защит|безопасност|обер[её]г|охран|сглаз|порч|прокля|от зла|негатив|зл[ыо]х|завист|недоброжелат|враг|нечист"}, {"id": "home", "label": "Дом", "name": "Став «Очаг»", "guards": "flank", "runes": [["sowilo", "вершина", "Свет в доме", "Пусть Соулу наполняет дом светом"], ["othala", "центр", "Свой дом и опора", "Пусть Одал укрепляет дом и опору"], ["ingwaz", "основание", "Уют и завершённость", "Пусть Ингуз приносит уют и завершённость"], ["algiz", "слева", "Защита", "Пусть Альгиз охраняет"], ["algiz", "справа", "Защита, вторая сторона", ""]], "aim": "мой дом — опора, а дела с жильём складываются удачно", "deed": "Сегодня сделай одно дело по дому, которое давно откладываешь.", "kw": "дом(?![а-яё])|дома(?![а-яё])|домой|квартир|жиль[её]|жилищ|ремонт|недвиж|дач[аеуи]|участ[оке]|земл[яюи]|аренд|сосед|переех(ать|али) в|наследств"}, {"id": "sales", "label": "Продажи", "name": "Став «Торг»", "runes": [["perthro", "вершина", "Скрытый спрос выходит на свет", "Пусть Перт открывает скрытый спрос"], ["gebo", "центр", "Сделка на равных", "Пусть Гебо даёт честные сделки"], ["laguz", "под центром", "Поток клиентов", "Пусть Лагуз ведёт поток клиентов"], ["fehu", "основание", "Выручка", "Пусть Феху приносит выручку"]], "aim": "клиенты приходят потоком, а сделки честные и выгодные", "deed": "Сегодня напиши трём клиентам с конкретным предложением.", "kw": "продаж|прода(ть|ва)|клиент|покупател|заказ|выручк|магазин|товар|маркетплейс|wildberries|вайлдберриз|озон|ozon|авито|заявк|сделк"}, {"id": "workfind", "label": "Работа", "name": "Став «Место»", "runes": [["sowilo", "вершина", "Тебя замечают", "Пусть Соулу делает меня заметным"], ["raidho", "центр", "Путь к своему месту", "Пусть Райдо ведёт к моему месту"], ["fehu", "основание", "Достойная оплата", "Пусть Феху приносит достойную оплату"]], "aim": "я нахожу работу, где меня ценят и достойно платят", "deed": "Сегодня отправь пять откликов или напиши двум знакомым, что ищешь работу.", "kw": "(найти|ищу|нов[а-яё]*) работ|работу найти|ваканси|собеседован|трудоустр|резюме|уволил|увольнени|безработ|оффер"}, {"id": "career", "label": "Карьера", "name": "Став «Восхождение»", "runes": [["sowilo", "вершина", "Признание", "Пусть Соулу приносит признание"], ["tiwaz", "центр", "Воля и лидерство", "Пусть Тейваз даёт волю и лидерство"], ["mannaz", "основание", "Люди, которые поддерживают", "Пусть Манназ приводит тех, кто поддержит"]], "aim": "я расту в деле и получаю заслуженное признание", "deed": "Сегодня запиши три своих результата и назначь разговор о росте.", "kw": "карьер|повышени|повыс|должност|руковод|лидер|директор|признани|начальник|босс"}, {"id": "sport", "label": "Победа", "name": "Став «Победа»", "runes": [["sowilo", "вершина", "Победа", "Пусть Соулу приносит победу"], ["tiwaz", "центр", "Воля к победе", "Пусть Тейваз даёт волю к победе"], ["uruz", "основание", "Сила и выносливость", "Пусть Уруз даёт силу и выносливость"]], "aim": "я выступаю в полную силу и честно побеждаю", "deed": "Сегодня — тренировка по плану и ранний сон.", "kw": "побед|соревнов|турнир|матч|чемпионат|медал|(?\u003c![а-яё])спорт|забег|марафон|тренировк|бой(?![а-яё])"}, {"id": "body", "label": "Тело", "name": "Став «Тело»", "runes": [["uruz", "вершина", "Сила и тонус", "Пусть Уруз даёт силу и тонус"], ["tiwaz", "центр", "Дисциплина", "Пусть Тейваз держит дисциплину"], ["berkano", "основание", "Бережность к себе", "Пусть Беркана хранит бережность к себе"]], "aim": "моё тело крепнет, а забота о нём даётся легко", "deed": "Сегодня — полчаса движения и вода вместо сладкого напитка.", "note": "Без жёстких диет: бережность важнее цифр.", "kw": "похуд|сброс[а-яё]* вес|вес(?![а-яё])|веса|фигур|стройн|подтян|фитнес|спортзал|качат|мышц|тело(?![а-яё])"}, {"id": "pet", "label": "Питомец", "name": "Став «Хранитель»", "runes": [["algiz", "вершина", "Защита", "Пусть Альгиз защищает моего питомца"], ["uruz", "центр", "Сила и здоровье", "Пусть Уруз даёт силу и здоровье"], ["berkano", "основание", "Забота", "Пусть Беркана окружает заботой"]], "aim": "мой питомец здоров, спокоен и под защитой", "deed": "Сегодня — спокойная прогулка или игра и проверка, всё ли в порядке.", "note": "Став не заменяет ветеринара.", "kw": "кот(?![а-яё])|кота|коту|кошк|котён|котен|собак|п[её]с(?![а-яё])|щен|питом|животн|лошад|попуга"}, {"id": "habit", "label": "Воля", "name": "Став «Воля»", "runes": [["isa", "вершина", "Старое замирает", "Пусть Иса останавливает старое"], ["tiwaz", "центр", "Воля и решимость", "Пусть Тейваз даёт волю и решимость"], ["uruz", "основание", "Сила начать заново", "Пусть Уруз даёт силу начать заново"]], "aim": "я спокойно оставляю то, что мне вредит, и выбираю себя", "deed": "Сегодня убери из дома один повод для старой привычки и скажи о решении одному человеку.", "note": "При зависимости став не заменяет помощь специалиста. Обратиться за ней — это сила.", "kw": "брос[а-яё]* (кур|пить|игр)|курит|курени|алкогол|пь[её]т|пьянств|запо[йи]|зависим|привычк|игромани|сладк|прокрастин|лен[ьи]|ленив|дисципл|сил[аы] вол|мотивац|откладыва"}, {"id": "beauty", "label": "Красота", "name": "Став «Сияние»", "runes": [["sowilo", "вершина", "Сияние", "Пусть Соулу даёт сияние"], ["berkano", "центр", "Расцвет", "Пусть Беркана даёт расцвет"], ["wunjo", "основание", "Радость от себя", "Пусть Вуньо приносит радость от себя"]], "aim": "я расцветаю и радуюсь себе", "deed": "Сегодня сделай одно дело заботы о себе без спешки.", "kw": "красот|красив|привлекат|обаян|харизм|внешност|кож[аиу]|волос|сиять|сияни|женствен|нрави(ться|лась)|уверенност|самооцен|любов[ьи] к себе|приняти[ея] себя|ценить себя"}, {"id": "family", "label": "Семья", "name": "Став «Род»", "runes": [["wunjo", "вершина", "Радость в доме", "Пусть Вуньо наполняет дом радостью"], ["berkano", "центр", "Забота друг о друге", "Пусть Беркана хранит заботу друг о друге"], ["othala", "основание", "Род и опора", "Пусть Одал укрепляет род и опору"]], "aim": "в моей семье мир, забота и опора", "deed": "Сегодня — общий ужин или звонок родным без телефонов на столе.", "kw": "дет(и|ей|ям|ьми)|сын|доч|родител|мам[аеуы]|папа|пап[еу]|отец|отца|бабушк|дедушк|внук|мам(ой|ин)|род(?![а-яё])|рода|родн|сем(ья|ье|ью|ьи)"}, {"id": "friends", "label": "Люди", "name": "Став «Круг»", "runes": [["wunjo", "вершина", "Радость общения", "Пусть Вуньо приносит радость общения"], ["mannaz", "центр", "Свои люди рядом", "Пусть Манназ приводит своих людей"], ["gebo", "основание", "Обмен и взаимность", "Пусть Гебо держит взаимность"]], "aim": "рядом со мной свои люди, и нам хорошо вместе", "deed": "Сегодня напиши одному человеку, по которому скучаешь.", "kw": "друз|дружб|общени|коллектив|коллег|окружени|соратник|единомышл|сообществ|комьюнити"}, {"id": "reputation", "label": "Имя", "name": "Став «Слава»", "runes": [["ansuz", "вершина", "Голос, который слышат", "Пусть Ансуз даёт голос, который слышат"], ["sowilo", "центр", "Свет и известность", "Пусть Соулу несёт свет и известность"], ["mannaz", "основание", "Люди, которые доверяют", "Пусть Манназ приводит тех, кто доверяет"]], "aim": "моё имя звучит, а дело узнают и ценят", "deed": "Сегодня опубликуй одну полезную мысль от своего имени.", "kw": "репутац|известн|слав[аеуы]|популяр|подписчик|блог|медий|аудитори|узнаваем|охват|канал|соцсет|продвижени|инстаграм|телеграм"}, {"id": "path", "label": "Путь", "name": "Став «Дорога»", "guards": "flank", "chip": true, "runes": [["sowilo", "вершина", "Удачный ход дел", "Пусть Соулу ведёт удачу"], ["raidho", "центр", "Верная дорога и правильный ритм", "Пусть Райдо даёт ровную дорогу и верный ритм"], ["ehwaz", "основание", "Движение без помех, надёжные спутники", "Пусть Эваз несёт без помех и рядом будут надёжные люди"], ["algiz", "слева", "Безопасность в пути", "Пусть Альгиз бережёт в пути"], ["algiz", "справа", "Защита, вторая сторона", ""]], "aim": "дорога проходит легко, безопасно и с пользой", "deed": "Сегодня проверь маршрут, документы и одну деталь, которую обычно забываешь.", "kw": "безопасн[а-яё]* (дорог|поездк|путь|перел[её]т)|путешеств|поездк|по[её]хать|дорог|отпуск|переезд|переехать|командиров|рейс|перел[её]т|в пути|машин|авто(?![а-яё])|автомоб|поезд|самол[её]т|границ|эмигр|релок"}, {"id": "word", "label": "Документы", "name": "Став «Слово»", "form": "line", "chip": true, "runes": [["algiz", "начало", "Защита процесса", "Пусть Альгиз защищает весь процесс"], ["ansuz", "рядом", "Документы, переговоры, понимание", "Пусть Ансуз даёт ясные документы и понимание"], ["sowilo", "центр", "Ясное положительное решение", "Пусть Соулу приводит к ясному решению"], ["jera", "рядом", "Исход в срок, после полного цикла", "Пусть Йера даёт исход в срок"], ["wunjo", "рядом", "Спокойствие и удовлетворение", "Пусть Вуньо приносит спокойствие"], ["algiz", "конец", "Устойчивость результата", ""]], "aim": "документы принимаются, а решение выходит ясным и в срок", "deed": "Сегодня проверь комплект документов и все сроки.", "kw": "документ|договор|контракт|переговор|виз[аыу](?![а-яё])|внж|гражданств|паспорт|разрешени|лицензи|налог|проверк|апелляц|справк|оформ|регистрац|подпис"}, {"id": "money", "label": "Деньги", "name": "Став «Поток»", "guards": "flank", "chip": true, "runes": [["sowilo", "вершина", "Успех и ясное направление", "Пусть Соулу освещает верный путь к доходу"], ["fehu", "центр", "Деньги в движении: приходят и не застаиваются", "Пусть Феху приводит деньги в движение"], ["jera", "основание", "Урожай от вложенного труда", "Пусть Йера приносит закономерный урожай"], ["algiz", "слева", "Защита заработанного", "Пусть Альгиз хранит заработанное"], ["algiz", "справа", "Защита, вторая сторона", ""]], "aim": "доход приходит стабильно и честным путём", "deed": "Сегодня — одно действие, которое приносит деньги: предложение, звонок, счёт.", "kw": "деньг|денег|доход|заработ|зарплат|прибыл|капитал|финанс|богат|изобил|достат|миллион|бабл|бабк|кэш|бюджет|накоп|сбереж|пассивн|инвестиц|состояни"}, {"id": "work", "label": "Дело", "name": "Став «Дело»", "chip": true, "runes": [["sowilo", "вершина", "Успех и признание", "Пусть Соулу приносит успех делу"], ["tiwaz", "над центром", "Воля довести до конца", "Пусть Тейваз даёт волю довести начатое"], ["mannaz", "центр", "Нужные люди рядом", "Пусть Манназ приводит нужных людей"], ["jera", "основание", "Результат, который накапливается", "Пусть Йера превращает труд в результат"]], "aim": "моё дело растёт, а усилия дают результат", "deed": "Сегодня закрой одну задачу, которую откладываешь.", "kw": "(?\u003c![а-яё])дел[оау](?![а-яё])|проект|бизнес|компани|стартап|запуск|предприят|бренд|команд|партн[её]р|инвестор|раунд|фирм|работ[аеуы](?![а-яё])"}, {"id": "love", "label": "Любовь", "name": "Став «Союз»", "chip": true, "runes": [["wunjo", "вершина", "Радость и тепло между вами", "Пусть Вуньо наполняет отношения радостью"], ["gebo", "центр", "Союз на равных: дар и ответный дар", "Пусть Гебо держит союз на равных, по взаимности"], ["berkano", "основание", "Бережность, рост и забота", "Пусть Беркана растит бережность и заботу"]], "aim": "в наших отношениях тепло, взаимность и забота", "deed": "Сегодня скажи близкому одну честную тёплую фразу.", "kw": "любов|любим|отношени|пар[аеуы](?![а-яё])|брак|свадьб|муж(?![а-яё])|мужа|мужем|жен[аеуы](?![а-яё])|женой|свидан|вместе|ссор|помирит|нежност|ревност"}, {"id": "strength", "label": "Силы", "name": "Став «Сила»", "chip": true, "runes": [["sowilo", "вершина", "Свет и энергия дня", "Пусть Соулу даёт свет и энергию"], ["uruz", "центр", "Сила и выносливость", "Пусть Уруз возвращает силу и выносливость"], ["berkano", "основание", "Бережное восстановление", "Пусть Беркана бережно восстанавливает"]], "aim": "силы возвращаются, а тело восстанавливается бережно", "deed": "Сегодня — сон вовремя и прогулка.", "note": "Став не заменяет врача.", "kw": "сил[аыу]?(?![а-яё])|энерги|здоров|восстанов|устал|выгоран|бодр|болезн|болит|боль(?![а-яё])|операци|выздоров|иммунит|лечени|самочувств|боле(ет|ю|ть|ешь|ла)"}, {"id": "calm", "label": "Спокойствие", "name": "Став «Тишь»", "runes": [["wunjo", "вершина", "Радость и лёгкость", "Пусть Вуньо приносит лёгкость"], ["laguz", "центр", "Напряжение уходит, как вода", "Пусть Лагуз уносит напряжение, как вода"], ["algiz", "основание", "Чувство защищённости", "Пусть Альгиз даёт чувство защищённости"]], "aim": "во мне тишина, ясность и защищённость", "deed": "Сегодня — десять минут тишины без телефона и ранний сон.", "note": "Если тревога не отпускает неделями, поговори с психологом.", "kw": "спокой|тревог|стресс|паник|нерв|страх|бою?сь|бессонн|сон(?![а-яё])|сна(?![а-яё])|выспат|медитац|умиротвор|тишин|депресс|тоск|пустот|апати|грусть|грущу|печал|кошмар"}, {"id": "luck", "label": "Удача", "name": "Став «Фортуна»", "runes": [["wunjo", "вершина", "Радость", "Пусть Вуньо приносит радость"], ["sowilo", "центр", "Удача и успех", "Пусть Соулу ведёт удачу"], ["gebo", "основание", "Дары и счастливые совпадения", "Пусть Гебо приносит дары вовремя"]], "aim": "удача сопровождает меня, а дары приходят вовремя", "deed": "Сегодня скажи «да» одной новой возможности.", "kw": "удач|везени|повез|везл|фортун|шанс|лотере|розыгрыш|выигр|джекпот|успех|успешн|счаст|радост"}, {"id": "change", "label": "Перемены", "name": "Став «Рассвет»", "runes": [["dagaz", "вершина", "Прорыв и новый этап", "Пусть Дагаз открывает новый этап"], ["raidho", "центр", "Движение в новое", "Пусть Райдо ведёт в новое"], ["berkano", "основание", "Бережное начало", "Пусть Беркана даёт бережное начало"]], "aim": "я выхожу из старого и спокойно вхожу в новый этап", "deed": "Сегодня сделай первый маленький шаг в новую сторону.", "kw": "начать|нов[а-яё]* (жизн|этап|начал|глав)|перемен|измен[а-яё]* жизн|с нуля|перезагруз|кризис|застой|выйти из|тупик|прорыв|переход"}, {"id": "creativity", "label": "Творчество", "name": "Став «Искра»", "runes": [["wunjo", "вершина", "Радость творить", "Пусть Вуньо даёт радость творить"], ["kenaz", "центр", "Искра и мастерство", "Пусть Кеназ зажигает искру мастерства"], ["ansuz", "основание", "Слово и форма для замысла", "Пусть Ансуз даёт форму замыслу"]], "aim": "замыслы приходят и воплощаются легко", "deed": "Сегодня — полчаса творчества без оценки результата.", "kw": "творч|вдохнов|муз[аыу](?![а-яё])|писать|книг|картин|музык|песн|стих|рисова|идеи|идей|креатив|сценари|дизайн"}, {"id": "clarity", "label": "Ясность", "name": "Став «Факел»", "chip": true, "runes": [["sowilo", "вершина", "Ясность, которая ведёт к действию", "Пусть Соулу превращает ясность в действие"], ["kenaz", "центр", "Увидеть суть и найти решение", "Пусть Кеназ освещает суть и решение"], ["ansuz", "основание", "Слово, которым решение закрепляется", "Пусть Ансуз даёт точное слово для решения"]], "aim": "я вижу суть и принимаю верное решение", "deed": "Сегодня запиши решение одной фразой и первый шаг к нему.", "kw": "ясн|решени|выбор|выбрат|понять|запут|сомнен|направлени|что делать|как быть|подсказ|предназнач|смысл|интуици|призвани"}, {"id": "any", "label": "Любая цель", "name": "Став «Намерение»", "fallback": true, "runes": [["sowilo", "вершина", "Ясный свет цели", "Пусть Соулу освещает цель"], ["raidho", "центр", "Движение к цели", "Пусть Райдо ведёт к цели верным путём"], ["jera", "основание", "Закономерный итог", "Пусть Йера приносит закономерный итог"]], "aim": "задуманное складывается", "deed": "Сегодня сделай один конкретный шаг к цели.", "kw": "$^"}];
+const NEEDS=THEMES.filter(t=>!t.crisis).map(t=>({...t,form:t.form||'column',guards:t.guards||'none',runes:t.runes.map(([id,place,role,og])=>({id,place,role,og}))}));
+const NB=Object.fromEntries(NEEDS.map(n=>[n.id,n]));
+const CRISIS=new RegExp(THEMES.find(t=>t.crisis).kw,'i');
+const CRISIS_MSG='Похоже, тебе сейчас очень тяжело. С этим став не поможет — поможет живой человек. Позвони тому, кому доверяешь, или в экстренную службу по номеру 112. Ты не один и не одна.';
+const KRE=NEEDS.filter(n=>!n.fallback).map(n=>[n.id,new RegExp(n.kw,'gi')]);
+function detect(t){let best=null,sc=0;KRE.forEach(([id,re])=>{const m=t.match(re),s=m?m.length:0;if(s>sc){sc=s;best=id}});return best}
+function harmfulWish(t){return harmful(t.replace(/((от|снять|снятие|убрать|очистить|очищение|почистить|чистк[аиу])\s+(порч|сглаз|прокля)[а-яё]*)|((меня|нас|мне)\s+(сглаз|порч|прокля)[а-яё]*)|((сглаз|порч|прокля)[а-яё]*\s+(на мне|на нас|на семье|на доме|с меня|с нас))/gi,''))}
+function ogovor(n){const lines=n.runes.filter(r=>r.og).map(r=>r.og+'.').join(' ');
+  return `Силой рун активирую ${n.name.replace(/^Став /,'став ')}. ${lines} Пусть ${n.aim} — своевременно, законно, без вреда мне и другим, в согласии с моим высшим Я. Став действует до достижения цели и прекращает работу по моему решению. Да будет так.`}
+const HOW=n=>[n.form==='line'?'Нарисуй руны в ряд слева направо, одного размера; Альгиз — по краям.':'Проведи одну вертикальную линию — ствол става. Руны вяжутся на нём сверху вниз.','Рисуй прямыми линиями, спокойно, не переворачивая руны.','Три спокойных вдоха. Капля воды или огонь свечи над ставом.','Прочитай оговор один раз вслух — и сразу сделай одно реальное действие.','Когда цель достигнута, скажи: «Став прекращает работу по моему решению» — и убери рисунок.'];
+
+/* ——— Тьма с вырезанными рунами ——— */
+function tile(color,sw){const T=520,cols=6,rows=4;let d='';
+  for(let i=0;i<24;i++){const c=i%cols,r=(i/cols|0),jx=((i*37)%23-11),jy=((i*53)%19-9);
+    d+=glyph(R[(i*7)%24],(c+.5)*T/cols+(r%2?T/cols/2:0)+jx-(r%2&&c===cols-1?T:0),(r+.5)*T/rows+jy,.36)}
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${T}' height='${T}'><path d='${d}' fill='none' stroke='${color}' stroke-width='${sw}' stroke-linecap='square'/></svg>`)}")`}
+$('carved').style.background=tile('#ece6dc',2.4);$('lit').style.background=tile('#f2d999',2.2);
+const root=document.documentElement;
+if(matchMedia('(hover:hover)').matches&&!RM.matches){let raf=0;addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;root.classList.add('follow');root.style.setProperty('--lx',e.clientX+'px');root.style.setProperty('--ly',e.clientY+'px')})},{passive:true})}
+else if(!RM.matches){addEventListener('touchmove',e=>{const t=e.touches[0];if(!t)return;root.classList.add('follow');root.style.setProperty('--lx',t.clientX+'px');root.style.setProperty('--ly',t.clientY+'px');clearTimeout(root._t);root._t=setTimeout(()=>root.classList.remove('follow'),2500)},{passive:true})}
+
+/* ——— Став ——— */
+const SIDE=/слева|справа/i;
+function layout(spec){const rs=spec.runes.filter(x=>RB[x.id]);
+  if(spec.form==='line')return {line:rs,trunk:[],left:null,right:null};
+  const side=rs.filter(x=>SIDE.test(x.place||'')),trunk=rs.filter(x=>!SIDE.test(x.place||''));
+  const left=side.find(x=>/слева/i.test(x.place))||null,right=side.find(x=>/справа/i.test(x.place))||null;
+  return {line:null,trunk:trunk.length?trunk:rs,left,right}}
+function stavPaths(spec){
+  const L=layout(spec);
+  if(L.line){const n=L.line.length,s=Math.min(1.25,520/(n*80));let d='';
+    L.line.forEach((x,i)=>{d+=glyph(RB[x.id],300-(n-1)*40*s+i*80*s,390,s)});return [[d,Math.max(5,7*s)]]}
+  const top=96,len=588,n=L.trunk.length,slot=len/n,s=Math.min(slot*.86/120,2);
+  let d=`M300 ${top}L300 ${top+len}`;L.trunk.forEach((x,i)=>{d+=path(RB[x.id],300,top+i*slot+slot/2-60*s,s,false,true)});
+  const out=[[d,7]],ss=Math.min(1.5,s);if(L.left)out.push([glyph(RB[L.left.id],96,top+len/2,ss),6]);if(L.right)out.push([glyph(RB[L.right.id],504,top+len/2,ss),6]);return out}
+function drawStav(svg,spec,anim,fid){
+  svg.innerHTML=`<defs><filter id="${fid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>`+
+    stavPaths(spec).map(([d,w])=>`<g class="w"><path class="halo" d="${d}" stroke-width="${w+10}" filter="url(#${fid})"/><path class="core" d="${d}" stroke-width="${w}"/></g>`).join('');
+  if(!anim||RM.matches)return;
+  svg.querySelectorAll('.w').forEach((g,j)=>g.querySelectorAll('path').forEach(p=>{const L=Math.ceil(p.getTotalLength())+4;p.style.strokeDasharray=L;
+    p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:2800,delay:j*420,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'})}));
+}
+const mini=(id,cls='')=>`<svg class="${cls}" viewBox="0 0 100 140" aria-hidden="true"><path d="${glyph(RB[id],50,70,1)}"/></svg>`;
+
+/* ——— Искры: буква зажигает свою руну ——— */
+const L1={а:'ansuz',б:'berkano',в:'wunjo',г:'gebo',д:'dagaz',е:'ehwaz',ё:'ehwaz',з:'algiz',и:'isa',й:'jera',к:'kenaz',л:'laguz',м:'mannaz',н:'nauthiz',о:'othala',п:'perthro',р:'raidho',с:'sowilo',т:'tiwaz',у:'uruz',ф:'fehu',х:'hagalaz',ы:'isa',э:'ehwaz',ю:'uruz',я:'jera',
+  a:'ansuz',b:'berkano',c:'kenaz',d:'dagaz',e:'ehwaz',f:'fehu',g:'gebo',h:'hagalaz',i:'isa',j:'jera',k:'kenaz',l:'laguz',m:'mannaz',n:'nauthiz',o:'othala',p:'perthro',r:'raidho',s:'sowilo',t:'tiwaz',u:'uruz',v:'wunjo',w:'wunjo',y:'jera',z:'algiz'};
+const L2={th:'thurisaz',нг:'ingwaz',ng:'ingwaz',ей:'eihwaz',ei:'eihwaz'};
+let sparks=0;
+function spark(id){if(RM.matches||sparks>6)return;const hero=$('top'),b=hero.getBoundingClientRect(),f=$('form').getBoundingClientRect();
+  const el=document.createElement('div');el.className='spark';el.innerHTML=mini(id);
+  el.style.left=(f.left-b.left+Math.random()*Math.max(f.width-40,40))+'px';el.style.top=(f.top-b.top-60-Math.random()*90)+'px';hero.append(el);sparks++;
+  el.animate([{opacity:0,transform:'translateY(14px) scale(.8)',filter:'blur(4px)'},{opacity:.9,transform:'translateY(0) scale(1)',filter:'blur(0)',offset:.25},{opacity:0,transform:'translateY(-46px) scale(1.06)',filter:'blur(3px)'}],{duration:1500,easing:'cubic-bezier(.16,1,.3,1)'}).onfinish=()=>{el.remove();sparks--}}
+$('wish').addEventListener('input',e=>{const t=e.target.value.toLowerCase();if(!t||(e.inputType&&e.inputType.startsWith('delete')))return;const id=L2[t.slice(-2)]||L1[t.slice(-1)];if(id)spark(id)});
+
+/* ——— Темы ——— */
+const st={spec:null,busy:false,strikes:0};
+const MAIN=['path','money','protect','love','clarity','strength','work','word'];
+const ORDER=[...MAIN,...NEEDS.filter(n=>!n.fallback&&!MAIN.includes(n.id)).map(n=>n.id)];
+const tap=$('needs'),more=ORDER.length-MAIN.length;
+tap.innerHTML=ORDER.map(id=>`<li class="${MAIN.includes(id)?'':'x'}"><button type="button" data-id="${id}" aria-pressed="false">${esc(NB[id].label)}</button></li>`).join('')+`<li><button type="button" class="more" id="more" aria-expanded="false">Ещё ${more}</button></li>`;
+tap.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>make(b.dataset.id,$('wish').value.trim()));
+$('more').onclick=()=>{const o=tap.classList.toggle('open');$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Свернуть':'Ещё '+more};
+function press(id){tap.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));if(id&&!MAIN.includes(id)){tap.classList.add('open');$('more').textContent='Свернуть';$('more').setAttribute('aria-expanded','true')}}
+
+function fromNeed(id){const n=NB[id];return {id,name:n.name,form:n.form,guards:n.guards,runes:n.runes,ogovor:ogovor(n),how:HOW(n),deed:n.deed,note:n.note||''}}
+const title=n=>n.replace(/^Став\s*/,'').replace(/[«»]/g,'');
+function show(spec,forText){
+  st.spec=spec;
+  drawStav($('heroStav'),spec,true,'hf');$('sceneK').textContent='Твой став — «'+title(spec.name)+'»';
+  $('rName').textContent=title(spec.name);$('rFor').textContent=forText;
+  const merged=[];spec.runes.forEach(r=>{const m=merged.find(x=>x.id===r.id);if(m)m.place+=' и '+r.place;else merged.push({...r})});
+  $('rOrder').textContent=spec.form==='line'?'Руны слева направо':'Руны сверху вниз';
+  $('rRunes').innerHTML=merged.map(r=>{const v=V[r.id];return `<li>${mini(r.id)}<b>${esc(RB[r.id].ru)}</b><span class="role">${esc(r.place)} — ${esc(r.role)}</span><span class="verse">${esc(v[0])}</span><span class="k">${esc(v[1])}</span></li>`}).join('');
+  $('rOg').textContent=spec.ogovor;$('rHow').innerHTML=spec.how.map(t=>`<li><span>${esc(t)}</span></li>`).join('');
+  $('rDeed').textContent=spec.deed.replace(/^Сегодня\s*[—-]?\s*/,'').replace(/^./,c=>c.toUpperCase());
+  $('rWarn').textContent=spec.note||'';$('rWarn').hidden=!spec.note;
+  $('result').hidden=false;$('actNote').textContent='';
+  requestAnimationFrame(()=>{drawStav($('resStav'),spec,true,'rf');$('result').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})});
+}
+function refuse(){st.strikes++;const m=$('msg');m.className='msg no';m.textContent='Такой став мастер не свяжет: он против воли или блага другого человека. Назови, что нужно тебе самому — защита, ясность, своё дело.';$('result').hidden=true;
+  if(st.strikes>=3){$('wish').disabled=true;$('go').disabled=true;tap.querySelectorAll('button').forEach(b=>b.disabled=true);m.textContent='Мастерская закрыта для этого разговора.'}}
+
+let sample=null;
+async function viaMaster(wish,id){
+  const n=NB[id];const prompt=`Ты — Мастер Рун. Человек пишет желание: «${wish}». Базовая формула мастерской для этой темы: ${n.runes.map(r=>r.id+' ('+r.place+')').join(', ')}, форма ${n.form}.${n.redirect?' Важно: '+n.redirect:''}
+Собери став из 3–5 рун Старшего футарка (можно плюс две Альгиз-стража), подстроив роли под это желание. id рун: ${R.map(r=>r.id).join(', ')}.
+Если желание направлено на вред другому, приворот, месть, подчинение чужой воли — ответь {"refuse":true}.
+Ответ строго JSON: {"name":"Став «одно слово»","form":"column|line","guards":"none|flank","aim":"цель в настоящем времени, 5–10 слов, без имён","runes":[{"id":"…","place":"вершина|над центром|центр|основание|слева|справа","role":"роль под это желание, до 8 слов","og":"Пусть <руна> …"}],"deed":"одно реальное действие сегодня, одна фраза"}
+Для column порядок сверху вниз, Альгиз-стражи последними. Пиши на «ты», просто и бережно.`;
+  const r=await Promise.race([sample.json(prompt,{modelTier:'quick',cache:false}),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),14000))]);
+  if(r&&r.refuse)return 'refuse';
+  if(!r||!Array.isArray(r.runes))throw 0;const runes=r.runes.filter(x=>x&&RB[x.id]).slice(0,7).map(x=>({id:x.id,place:String(x.place||''),role:String(x.role||''),og:String(x.og||'')}));
+  if(runes.length<3)throw 0;const spec={name:String(r.name||n.name),form:r.form==='line'?'line':'column',guards:r.guards==='flank'?'flank':'none',runes,how:[],deed:String(r.deed||n.deed),note:n.note||''};
+  spec.how=HOW(spec);spec.ogovor=ogovor({name:spec.name,runes,aim:String(r.aim||n.aim)});return spec;
+}
+function busy(on){st.busy=on;$('go').disabled=on;$('goT').textContent=on?'Вяжу…':'Связать'}
+async function make(id,wish){
+  if(st.busy||$('wish').disabled)return;const m=$('msg');m.className='msg';m.textContent='';m.removeAttribute('role');
+  if(wish&&CRISIS.test(wish)){m.className='msg no';m.setAttribute('role','alert');m.textContent=CRISIS_MSG;$('result').hidden=true;return}
+  if(wish&&harmfulWish(wish))return refuse();
+  let fell=false;if(!id){id=detect(wish);if(!id){id='any';fell=true}}
+  press(fell?null:id);busy(true);
+  let spec=null;
+  if(sample&&wish){try{const r=await viaMaster(wish,id);if(r==='refuse'){busy(false);return refuse()}spec=r}catch(e){spec=null}}
+  if(!spec)spec=fromNeed(id);busy(false);
+  m.textContent=fell?'Связал общий став на твою цель. Выбери тему — став станет точнее.':'';
+  const n=NB[id];show(spec,n.redirect||(wish?'Для цели «'+wish+'»':'Тема — '+n.label.toLowerCase()));
+}
+$('form').onsubmit=e=>{e.preventDefault();const w=$('wish').value.trim();if(!w){$('msg').className='msg';$('msg').textContent='Напиши одну фразу — или выбери тему.';$('wish').focus();return}make(null,w)};
+$('again').onclick=()=>{$('result').hidden=true;press(null);$('wish').value='';$('top').scrollIntoView({behavior:RM.matches?'auto':'smooth'});setTimeout(()=>$('wish').focus({preventScroll:true}),600)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rOg').textContent);$('actNote').textContent='Оговор скопирован.'}catch(e){$('actNote').textContent='Выдели текст оговора и скопируй вручную.'}};
+
+/* ——— Сохранить став: тёмный лист 1200×1600 ——— */
+let dl=null;
+function posterSvg(spec){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 780" width="600" height="780"><defs><filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>`+
+  stavPaths(spec).map(([d,w])=>`<path d="${d}" fill="none" stroke="#d8b46a" stroke-opacity=".4" stroke-width="${w+10}" stroke-linecap="square" filter="url(#b)"/><path d="${d}" fill="none" stroke="#f2d999" stroke-width="${w}" stroke-linecap="square"/>`).join('')+'</svg>'}
+function pngBlob(){return new Promise(res=>{const W=1200,H=1600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#0c0b0a';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,W*.7);g.addColorStop(0,'rgba(216,180,106,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const img=new Image(),url=URL.createObjectURL(new Blob([posterSvg(st.spec)],{type:'image/svg+xml'}));
+  img.onload=()=>{x.drawImage(img,180,90,840,1092);URL.revokeObjectURL(url);x.textAlign='center';x.fillStyle='#f2d999';x.font='96px Forum, Georgia, serif';x.fillText(title(st.spec.name),W/2,1350);
+    x.fillStyle='#9a9286';x.font='600 20px Manrope, Arial, sans-serif';x.fillText('М А С Т Е Р   Р У Н',W/2,1440);c.toBlob(res,'image/png')};
+  img.onerror=()=>res(null);img.src=url})}
+$('save').onclick=async()=>{if(!st.spec)return;const b=await pngBlob();if(!b){$('actNote').textContent='Не получилось собрать картинку.';return}const name='Став '+title(st.spec.name).replace(/[\/\\:*?<>|"']/g,'')+'.png';
+  if(dl){try{await dl.save({filename:name,data:b});$('actNote').textContent='Став сохранён.'}catch(e){$('actNote').textContent='Сохранение отменено.'}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();$('actNote').textContent='Став сохранён.'}catch(e){$('actNote').textContent='Сохрани картинку долгим нажатием.'}};
+
+
+/* ——— Двадцать четыре голоса ——— */
+const AETT=['Род Фрейра','Род Хагаля','Род Тюра'];
+$('vlist').innerHTML=R.map((r,i)=>`<li data-i="${i}">${mini(r.id,'mini')}${i%8===0?`<span class="k g">${AETT[i/8]}</span>`:''}<b>${esc(r.ru)}</b><span class="verse">${esc(V[r.id][0])}</span><span class="k">${esc(V[r.id][1])}</span></li>`).join('');
+let vCur=-1;
+function vSet(i){if(i===vCur)return;vCur=i;const r=R[i];$('vIdx').textContent=String(i+1).padStart(2,'0')+' — 24';$('vAett').textContent=AETT[i/8|0];
+  $('vGlyph').innerHTML=`<path class="halo" d="${glyph(r,50,70,1)}" stroke-width="16" style="filter:blur(5px)"/><path class="core" d="${glyph(r,50,70,1)}" stroke-width="6"/>`;
+  if(!RM.matches)$('vGlyph').querySelectorAll('path').forEach(p=>{const L=Math.ceil(p.getTotalLength())+2;p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})});
+  document.querySelectorAll('#vlist li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i))}
+vSet(0);
+if('IntersectionObserver' in window){const vo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)vSet(+e.target.dataset.i)}),{rootMargin:'-48% 0px -48% 0px'});document.querySelectorAll('#vlist li').forEach(li=>vo.observe(li))}
+
+/* ——— Строфа проявляется по словам ——— */
+const inter=$('inter');inter.innerHTML=inter.textContent.split(' ').map(w=>`<span>${esc(w)}</span>`).join(' ');
+const words=[...inter.children];
+function interTick(){const b=inter.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-b.top)/(vh*.6+b.height*.4)));const n=Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n))}
+if(RM.matches)words.forEach(w=>w.classList.add('on'));else{let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;interTick()})},{passive:true});interTick()}
+
+/* ——— Появление при прокрутке ——— */
+if('IntersectionObserver' in window&&!RM.matches){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});document.querySelectorAll('[data-r]').forEach(el=>io.observe(el))}
+else document.querySelectorAll('[data-r]').forEach(el=>el.classList.add('in'));
+
+/* ——— Страницы документов ——— */
+
+/* ——— Покой: образец ——— */
+drawStav($('heroStav'),fromNeed('path'),!RM.matches,'hf');
+requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('ready')));
+if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s}).catch(()=>{});claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
